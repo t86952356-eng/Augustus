@@ -70,6 +70,8 @@ public class DynamicFontUtil extends CustomFontUtil {
             } else {
                this.unicodeFontRenderer = new UnicodeFontRenderer(font, (float)this.scaleOverride);
             }
+
+            this.sizedFontCache.put(fontSize, this.unicodeFontRenderer);
          }
 
          this.awtFont = this.unicodeFontRenderer.getAwtFont();

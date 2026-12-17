@@ -36,6 +36,7 @@ legit.autoclicker::Automatically clicks for you;
 render.customclientcolor::Allows customization of the client's color scheme for various interface elements;
 render.arraylist::Displays a list of all toggled modules;
 render.clickgui::Provides a graphical user interface (GUI) for configuring and activating the different modules;
+render.newgui::Opens the Rise style ClickGUI with a compact panel, sidebar categories and animated module settings;
 render.attackeffects::Renders visual effects to indicate attacks or damage inflicted on entities;
 render.esp::Renders an in-game ESP (Extra Sensory Perception) overlay, showing the location of players or entities;
 render.storageesp::Provides an ESP overlay specifically for storage containers;
@@ -1041,6 +1042,9 @@ render.clickgui.dynamickeytime::Set the time for holding a key after you only ha
 render.clickgui.descriptions::Go to "C:\Users\AppData\Roaming\ElectricLauncher\data\data\augustus\augustus\settings\descriptions" to add different descriptions;
 render.clickgui.moduledescriptions::Show all available descriptions for modules;
 render.clickgui.settingdescriptions::Show all available descriptions for settings;
+render.newgui.size::Scale of the NewGUI panel (0.70 - 1.40);
+render.newgui.shadow::Draw a soft drop shadow behind the NewGUI panel (shader free, works on GL4ES);
+render.newgui.glow::Draw an accent colored glow behind the NewGUI panel (shader free, works on GL4ES);
 render.attackeffects.use explosion normal::;
 render.attackeffects.explosion normal count ::;
 render.attackeffects.use explosion large::;

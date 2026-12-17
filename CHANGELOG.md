@@ -1,5 +1,27 @@
 # OpenAugustus — Release Changelog (Android / FCL / GL4ES)
 
+## b4.23.6 — NewGUI: a new Rise style ClickGUI module
+
+- **New module "NewGUI" in the Render category**: a second ClickGUI whose look
+  was extracted from the Rise client — same panel (400×300, rounded corners),
+  same left sidebar with the client name and version, same category pills, same
+  fonts (Product Sans), same open/close animation (scale + fade, 300 ms in /
+  100 ms out), same 200 ms category crossfade with background flash, same
+  animated module rows and the same settings layout (sliders, toggles, mode
+  arrows, range slider, color picker popup, text fields, keybinds, groups).
+- **NewGUI settings**: *Size* (scales the whole panel, 0.70–1.40), *Shadow*
+  (soft drop shadow behind the panel) and *Glow* (accent colored glow) as two
+  separate on/off toggles. Shadow and Glow are drawn with layered translucent
+  rounded rectangles — no shaders — so they work on GL4ES/Android.
+- **No blur** is used anywhere in NewGUI (by request).
+- The classic ClickGui module keeps working unchanged next to it. NewGUI does
+  not use Rise icons (the bundled icon font only has a few glyphs), so the
+  sidebar shows text labels instead — everything else follows Rise.
+- Opening/closing NewGUI does not show a toggle notification; closing the
+  screen (Escape) switches the module off automatically, like ClickGui.
+
+---
+
 ## b4.23.5 — Removed the Jesus module; Scaffold "God" options renamed to "Fast"
 
 - **Jesus module deleted completely**: the module class, all 10 of its sub-mode

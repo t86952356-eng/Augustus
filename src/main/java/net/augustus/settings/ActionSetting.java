@@ -12,6 +12,10 @@ public class ActionSetting extends Setting {
    private int prefixWidth;
    private final Runnable action;
 
+   public Runnable getAction() {
+      return this.action;
+   }
+
    public ActionSetting(Module module, String str, Runnable runnable, SettingGroup doubleValue) {
        this(str, module, doubleValue, runnable);
    }

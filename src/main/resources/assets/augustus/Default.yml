@@ -107,6 +107,15 @@ render:
       settingnames: Selects different setting name configurations from the settings/settingnames folder
       moduledescriptions: Show all available descriptions for modules
       settingdescriptions: Show all available descriptions for settings
+  newgui:
+    description: Opens the Rise style ClickGUI with a compact panel, sidebar categories
+      and animated module settings
+    settings:
+      size: Scale of the NewGUI panel (0.70 - 1.40)
+      shadow: Draw a soft drop shadow behind the NewGUI panel (shader free, works
+        on GL4ES)
+      glow: Draw an accent colored glow behind the NewGUI panel (shader free, works
+        on GL4ES)
   attackeffects:
     description: Renders visual effects to indicate attacks or damage inflicted on
       entities

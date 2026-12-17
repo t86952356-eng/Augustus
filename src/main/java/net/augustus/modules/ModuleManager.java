@@ -222,6 +222,7 @@ import net.augustus.modules.render.MoreSwing;
 import net.augustus.modules.render.MotionBlur;
 import net.augustus.modules.render.MoveCircles;
 import net.augustus.modules.render.NameTags;
+import net.augustus.modules.render.NewGUI;
 import net.augustus.modules.render.NoArmorOverlay;
 import net.augustus.modules.render.NoBlockParticles;
 import net.augustus.modules.render.NoBob;
@@ -308,6 +309,7 @@ public class ModuleManager {
    public final CustomClientColor customClientColor;
    public final ArrayList arrayList;
    public final ClickGui clickGui;
+   public final NewGUI newGui;
    public final AttackEffects attackEffects;
    public final ESP esp;
    public final StorageESP storageESP;
@@ -561,6 +563,7 @@ public class ModuleManager {
       this.customClientColor = new CustomClientColor();
       this.arrayList = new ArrayList();
       this.clickGui = new ClickGui();
+      this.newGui = new NewGUI();
       this.attackEffects = new AttackEffects();
       this.esp = new ESP();
       this.storageESP = new StorageESP();

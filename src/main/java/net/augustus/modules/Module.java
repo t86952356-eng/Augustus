@@ -9,6 +9,7 @@ import net.augustus.modules.misc.ClientSettings;
 import net.augustus.modules.misc.RotationRecorder;
 import net.augustus.modules.misc.RotationRenderer;
 import net.augustus.modules.render.ClickGui;
+import net.augustus.modules.render.NewGUI;
 import net.augustus.ui.notifications.NotificationLevel;
 import net.augustus.utils.input.KeyboardInputUtil;
 import net.augustus.font.CustomFontUtil;
@@ -310,6 +311,7 @@ public abstract class Module extends AbstractFeature implements MC, Comparable {
 
       if (mc.thePlayer != null
          && !(this instanceof ClickGui)
+         && !(this instanceof NewGUI)
          && Augustus.getInstance().getModuleManager().notifications != null
          && Augustus.getInstance().getModuleManager().notifications.isToggled()
          && NotificationCategoryOption.MODULE_TOGGLES.isSelected()) {

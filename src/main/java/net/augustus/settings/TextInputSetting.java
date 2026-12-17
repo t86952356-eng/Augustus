@@ -114,6 +114,10 @@ public class TextInputSetting extends Setting {
       return (String)this.n.getValue();
    }
 
+   public boolean isHidden() {
+      return this.textField.getInputMode() != null && this.textField.getInputMode().hidden;
+   }
+
    @Override
    public void resetToDefault() {
       this.n.resetToDefault();
