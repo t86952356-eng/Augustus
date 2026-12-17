@@ -297,3 +297,63 @@ accepted by the user — mention it in the release changelog.
     Main-Class `net.minecraft.client.main.Main`, fastutil trim applied.
 - **Device verification**: pending user test on FCL/GL4ES per Section 2 rule 7 —
   if no problem is reported, this task is considered fully successful.
+
+### Task 2 — b4.23.6: NewGUI module (Rise style ClickGUI) — source + build + release DONE
+
+*(task complete: source changes + cloud test build + release published; device
+verification pending per Section 2 rule 7)*
+
+- **New module "NewGUI" (Render category)** whose menu is an exact visual
+  extraction of the Rise client's standard ClickGUI
+  (`github.com/t86952356-eng/Rise`, sparse-cloned for reference), built on
+  Augustus structures with Augustus modules/settings — Rise classes without an
+  Augustus equivalent were NOT ported.
+- **New package `net.augustus.clickgui.newgui` (21 files)**:
+  `NewGuiScreen` (400×300 panel, radius 12, drag by top 15px, scale+opacity
+  open animation 300ms EASE_OUT_EXPO / 100ms linear close, 200ms category
+  crossfade with 400ms background flash, scissor, Escape = animated close),
+  `NewGuiSidebar` (100px secondary panel, rounded left corners only, client
+  name font32 + version accent, category pills: 15px tall, radius5, accent bg
+  when selected, label fade 200→255, sidebar fade-in 2α/ms), `NewGuiModuleRow`
+  (283px wide, 38px header, hover 50ms, height anim EASE_OUT_EXPO min(h*3,450)ms,
+  settings fade = duration/2), every value component (Boolean, Number, Mode,
+  Multi, Range, Color popup, TextInput, Keybind, Group, Action/generic +
+  `NewGuiValueFactory`), plus `NewGuiColors` (Rise UIColors),
+  `NewGuiFonts` (lazy `DynamicFontUtil` product sans, render-thread safe),
+  `NewGuiAnim`, `NewGuiScroll` (Rise ScrollUtil math + 1px white@60 indicator),
+  `NewGuiRender` (gradient + **shader-free layered rounded-rect shadow/glow** —
+  the BlurShadowManager route is a dead end on GL4ES), `NewGuiContext`,
+  `NewGuiTextBox` (boxless, placeholder α51/77, `|` caret blink 500ms).
+- **NewGUI settings**: `Size` (DoubleValue 0.70–1.40 def 1.0 — scales the whole
+  panel around its center, mouse inverse-mapped), `Shadow` (default on) and
+  `Glow` (default off) as two separate booleans. **No blur** anywhere (by request).
+- **Icon deviation (deliberate)**: Rise's `Icon-1.ttf` only has glyphs a–g and
+  Augustus has no equivalent icon set for LEGIT/MISC/LATENCY/WORLD/FUN, so the
+  sidebar uses text-only pills. Everything else follows Rise pixel dimensions.
+- **Wiring**: `ModuleManager` (import + `public final NewGUI newGui` +
+  `new NewGUI()`), `Module.toggle()` no longer pushes a toggle notification for
+  NewGUI (same exclusion as ClickGui), NewGUI listens to tick event 40 (screen
+  closed → module toggles off), `setToggleSoundEnabled(false)`, screen instance
+  added to `GuiScreen.NO_TOGGLE_SCREENS`, `Keyboard.enableRepeatEvents` on open/
+  close, `doesGuiPauseGame=false`. Escape starts the 100ms close animation;
+  closing the screen toggles the module off on the next tick (ClickGui pattern).
+- **Helpers added to existing classes** (small getters only): `DynamicFontUtil.setFontSize`
+  now caches on-demand sizes (fixes per-frame allocation for sizes 13/15),
+  `TextFieldComponent.getInputMode()`, `ActionSetting.getAction()`,
+  `TextInputSetting.isHidden()`.
+- **Config/translation**: `render.newgui::` description + `render.newgui.size/shadow/glow::`
+  keys in `Default.txt` (and empty-key twins in `English_New.txt`), `newgui:`
+  sections in `Default.yml` / `Preset.yml`.
+- **Versioning/build**: bumped `build.gradle` `b4.23.5` → `b4.23.6` (upstream
+  `Augustus` version constant untouched); CHANGELOG.md got the b4.23.6 section.
+- **Cloud build results (both green on first attempt)**:
+  - test run `50030719668` (workflow_dispatch on main, `a0dc3c1`): success.
+  - release run `50031406890` (tag `b4.23.6-android`): success → Release
+    `OpenAugustus b4.23.6 — NewGUI: Rise style ClickGUI module` published with
+    `OpenAugustus.jar` 66.75 MB, `OpenAugustus.json`, `CHANGELOG.md`,
+    `OpenAugustus-source-b4.23.6-android.zip` 163.60 MB.
+  - Binary audit of the test jar: all 27 `clickgui/newgui` classes +
+    `modules/render/NewGUI.class` present, packaged `Default.txt`/`Default.yml`
+    contain the newgui keys, Main-Class `net.minecraft.client.main.Main`.
+- **Device verification**: pending user test on FCL/GL4ES per Section 2 rule 7 —
+  if no problem is reported, this task is considered fully successful.
