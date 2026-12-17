@@ -357,3 +357,63 @@ verification pending per Section 2 rule 7)*
     contain the newgui keys, Main-Class `net.minecraft.client.main.Main`.
 - **Device verification**: pending user test on FCL/GL4ES per Section 2 rule 7 —
   if no problem is reported, this task is considered fully successful.
+
+### Task 3 — b4.23.7: NewGUI bug fixes (scroll, category switch, mode settings) + search + Theme — DONE
+
+*(task complete: source changes + cloud test build + release published; device
+verification pending per Section 2 rule 7)*
+
+Three bugs reported by the user after testing b4.23.6, plus two new features:
+
+- **Scroll fix (root cause)**: `Minecraft.runTick` calls
+  `mouseWheelTracker.pollMouseWheel()` every frame, which consumes
+  `Mouse.getDWheel()` before any screen draws — NewGUI's scroll read the raw
+  LWJGL wheel and always got 0. `NewGuiScroll` now reads
+  `Augustus.getInstance().getMouseWheelTracker().lastDelta` (the same source as
+  MainClickGuiWindow/DoubleValue/ScrollBar), drops the 50ms throttle (values
+  are replaced every frame), clamps to zero when the content fits and hides the
+  indicator in that case.
+- **Category switch fix**: `NewGuiSidebar.click()` only updated the pill
+  highlight; the screen never called `switchCategory()`. Sidebar clicks now
+  route to the screen, which switches the module list (and clears the search).
+- **Mode settings fix (root cause)**: `modeValuesGroup.visibleWhen` depends on
+  `hasVisibleChildren()` = `visibleChildCount != 0`, and `visibleChildCount` is
+  only refreshed by `SettingGroup.updateVisibility()` — which only the classic
+  GUI called. NewGUI now calls `updateVisibility()` on every drawn module's
+  settings each frame. Additionally the factory/rows no longer filter on
+  `isVisible()` at build time (components are built once); visibility is
+  checked live at draw time so groups appear/disappear with the selected mode.
+  Group headers render in the accent color with the usual 10px indent so mode
+  sub-settings are visually distinct (the group sits directly under its
+  ModeSetting because SettingGroup registers itself during the ModeSetting
+  constructor).
+- **Search (new)**: always-visible boxless `NewGuiTextBox` at the top of the
+  content column (below the 15px drag strip, accent underline that brightens on
+  focus). Typing filters `allRows` by module name across all categories; the
+  search box gets keys first, clicks outside defocus it, sidebar clicks clear
+  it. Search results scroll like category lists.
+- **Theme category (new)**: a "Theme" pill at the end of the sidebar (special
+  pill in `NewGuiSidebar`, not a `Categorys` value) opens a 2x5 grid of ten
+  two-color fade presets (Sunset, Ocean, Forest, Lava, Candy, Aurora, Mono,
+  Gold, Cyber, Rose). Each swatch = rounded base in color A + inset vertical
+  `gradientRect` A→B; applying sets `NewGuiContext.accent = A` and
+  `NewGuiContext.themeColor = B` (glow uses B, the selected sidebar pill fades
+  A→B, swatch outline uses A). Index persists in a hidden
+  `NewGUI.themePreset` DoubleValue (`visibleWhen(() -> false)`, -1 = follow the
+  client color, default -1).
+- **Config/translation**: `render.newgui.theme::` keys in `Default.txt` /
+  `English_New.txt`, `theme:` descriptions in `Default.yml` / `Preset.yml`.
+- **Versioning/build**: `build.gradle` bumped to `b4.23.7`; CHANGELOG.md
+  updated with the b4.23.7 section.
+- **Cloud build results (both green on first attempt)**:
+  - test run `50053298851` (workflow_dispatch on main, `721314a`): success.
+  - release run `50053774430` (tag `b4.23.7-android`): success → Release
+    `OpenAugustus b4.23.7 — NewGUI fixes (scroll, categories, mode settings) +
+    search + Theme` published with `OpenAugustus.jar` 66.74 MB,
+    `OpenAugustus.json`, `CHANGELOG.md`,
+    `OpenAugustus-source-b4.23.7-android.zip` 163.61 MB.
+- **Reusable lesson (GL4ES/1.8.9)**: never read `Mouse.getDWheel()` directly
+  from a GuiScreen in this project — the tracker in `Minecraft.runTick` owns
+  the wheel; use `Augustus.getInstance().getMouseWheelTracker().lastDelta`.
+- **Device verification**: pending user test on FCL/GL4ES per Section 2 rule 7 —
+  if no problem is reported, this task is considered fully successful.
