@@ -1,0 +1,81 @@
+name: Build OpenAugustus
+
+# Cloud build rule (SKILL.md, Section 2, rule 2): the client is always built on
+# GitHub Actions, never locally. A tag push builds and publishes a Release;
+# a manual dispatch builds the branch head without releasing (test builds).
+
+on:
+  push:
+    tags:
+      - '*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Gradle runtime)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up JDK 8 (compile toolchain)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Build launcher-compatible client (OpenAugustus.jar + .json)
+        run: |
+          test -n "$JAVA_HOME_21_X64" || { echo "JDK 21 path missing"; exit 1; }
+          test -n "$JAVA_HOME_8_X64"  || { echo "JDK 8 path missing"; exit 1; }
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          ./gradlew compatibilityJar --no-daemon --stacktrace \
+            -Dorg.gradle.java.installations.paths="$JAVA_HOME_8_X64"
+
+      - name: Trim jar for Android (remove unused fastutil classes)
+        run: python3 scripts/trim_android_jar.py
+
+      - name: Stage release assets
+        run: |
+          cd build/compatibility/OpenAugustus
+          mv -f OpenAugustus-trimmed.jar OpenAugustus.jar
+          ls -la
+          sha256sum OpenAugustus.jar OpenAugustus.json
+
+      - name: Create source zip
+        run: |
+          git archive --format=zip -9 -o "OpenAugustus-source-${GITHUB_REF_NAME}.zip" HEAD
+          ls -la OpenAugustus-source-*.zip
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenAugustus-build-${{ github.run_id }}
+          path: |
+            build/compatibility/OpenAugustus/OpenAugustus.jar
+            build/compatibility/OpenAugustus/OpenAugustus.json
+            OpenAugustus-source-*.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/compatibility/OpenAugustus/OpenAugustus.jar
+            build/compatibility/OpenAugustus/OpenAugustus.json
+            CHANGELOG.md
+            OpenAugustus-source-*.zip
+          body_path: CHANGELOG.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

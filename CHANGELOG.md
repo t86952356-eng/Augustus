@@ -1,0 +1,146 @@
+# OpenAugustus — Release Changelog (Android / FCL / GL4ES)
+
+## b4.23.5 — Removed the Jesus module; Scaffold "God" options renamed to "Fast"
+
+- **Jesus module deleted completely**: the module class, all 10 of its sub-mode
+  classes (Solid, Speed, Jump, 1.13, Dolphin, Intave, IntaveNew, Ignore,
+  MotionModifier and the shared abstract base) and every reference in the game
+  code are gone. Water physics hooks in `BlockLiquid`, `EntityPlayer` and
+  `EntityPlayerSP` are back to pure vanilla behavior, pathfinding (Pathfinder,
+  AutoWalk, the `.path` command) no longer treats liquids as walkable, and all
+  Jesus entries were removed from the default configs (`Default.yml`,
+  `Preset.yml`), the translation files and the test showcase.
+- **Scaffold**: every option containing "God" was renamed to "Fast" — the
+  *GodBridging* settings group is now *FastBridging*, *GodBridge* is now
+  *FastBridge*, *DisableGodbridgeSafetyFeature* is now
+  *DisableFastbridgeSafetyFeature*, and *ResetGodBridgeAfterXJumps* is now
+  *ResetFastBridgeAfterXJumps*. Identical behavior, new names only. Profiles
+  saved with older versions reset these four renamed options to their defaults.
+- First release built fully in the cloud via GitHub Actions (see `SKILL.md`,
+  Section 3).
+
+---
+
+# OpenAugustus b4.23.4 — Android crash fixes (GL4ES)
+
+## b4.23.4 — Fixed the crash at the loading screen (GL4ES)
+
+The client died while the Mojang logo was still on screen:
+
+```
+java.lang.ExceptionInInitializerError
+  at net.augustus.modules.ModuleManager.<init>(ModuleManager.java:589)
+  at net.augustus.Augustus.initializeClient(Augustus.java:112)
+  ...
+Caused by: java.lang.RuntimeException: Failed to compile fragment shader:
+  No matching function for call to 'texture2D'
+  at net.augustus.utils.shader.ShaderProgram.<init>
+  at net.augustus.utils.render.BlurShaderRenderer.<init>
+  at net.augustus.modules.render.Notifications.<clinit>
+```
+
+**Root cause:** Holy-GL4ES converts desktop GLSL 1.20 shaders to GLES, and its
+converter rejects the client's blur shaders (`texture2D` calls, `gl_TexCoord`
+arrays, a uniform named `texture`). Any module that compiled a shader during
+startup therefore killed the whole client.
+
+**What changed**
+
+- `ShaderProgram` / `ResourceShaderProgram` can no longer throw on shader
+  compile or link errors — a failed shader becomes a disabled program that
+  binds nothing and draws nothing (no crash, no garbage quad on screen).
+- **GL4ES kill switch** (`Gl4esCompat`): when the renderer is GL4ES
+  (`-Dorg.lwjgl.opengl.libname` contains `gl4es`, which FCL sets), the whole
+  post-processing stack is disabled — blur mask capture, Gaussian/Box/Kawase
+  blur passes, the notifications blur, entity shadow blur, and the ~120
+  main-menu background shaders are never compiled. This also saves the
+  fullscreen framebuffers they would have allocated (dozens of MB of VRAM on
+  a 2460×1080 phone screen).
+- The loading screen and GUI screens fall back to the **vanilla background**
+  when no menu shader is available (instead of a black screen).
+- `roundrect.vert` / `roundrect.frag` were rewritten GLSL-ES-safe (custom
+  `vUv` varying instead of `gl_TexCoord[0]`), so ClickGUI / HUD rounded
+  rectangles still render **with** the shader where the driver accepts it;
+  if it doesn't, a sharp-corner rectangle is drawn instead of nothing.
+- **Fonts**: removed the background-thread (`CompletableFuture`) font
+  preloading — it called OpenGL from ForkJoinPool threads with no GL context,
+  producing endless `Attempt to allocate a texture to big` /
+  `No context is current` spam. Fonts now load lazily on the render thread,
+  which has the context.
+- **StaffDetector**: default staff lists were extracted to
+  `augustus/stafflists` but read from `augustus/staffLists` — on Android's
+  case-sensitive filesystem that produced an empty list and a second startup
+  crash (`ArrayIndexOutOfBoundsException`) hiding right behind the shader
+  one. Fixed + empty-list guard.
+
+**Verified in a real GL environment** (Xvfb + Mesa, full boot to the main
+menu, both with and without the GL4ES flag):
+
+- no `ExceptionInInitializerError`, no crash report;
+- `[RoundRectShader] Shader loaded successfully!` with the new GLSL;
+- zero font background-thread errors;
+- class-load audit unchanged: 24,956 / 25,034 classes link (the other 76 are
+  the same optional netty/log4j/jvmdg integrations as b4.23.3).
+
+---
+
+# OpenAugustus b4.23.3 — Android optimized build
+
+Standalone Minecraft 1.8.9 client version (Client Version, no Forge / no
+Fabric) rebuilt from the open source tree for Android launchers:
+**FOLD (FCL) with the GL4ES renderer**, Java 8+ runtime (jre-legacy
+recommended).
+
+## What was removed (Android safety + size)
+
+| Item | Why |
+| --- | --- |
+| ONNX Runtime (~93 MB) | no Android natives; the AI rotation feature now reports "ONNX Runtime is not available in this build" instead of crashing |
+| OpenJFX (all 7 modules) | JavaFX has no Android natives — the music player is now a safe no-op |
+| 33 MB of MP3 music (holiday songs, MLG / ShuffleMode tracks) | only playable through JavaFX, pure dead weight on Android |
+| 24 MB of MLG meme GIFs | MLG still works (clutch, sounds), the meme overlay is gone |
+| oshi + jna-platform | desktop-only system info / trash-bin APIs; CPU info now comes from the JVM |
+| Discord-RPC natives (win / mac / linux-x86) | no Android build exists; the client already degrades gracefully without it |
+| ~11,900 unused fastutil classes + jvmdg coverage files | reachability trim, 112.8 MB → 66.7 MB |
+
+## Crash fixes for headless Android JVMs
+
+- `SystemTrayNotifier` no longer throws `HeadlessException` during client
+  init (it checks `SystemTray.isSupported()` and catches everything).
+- Holiday startup music can no longer throw `UnsatisfiedLinkError` /
+  `ExceptionInInitializerError` (JavaFX is never touched).
+- `ClientFileUtil.moveToTrashOrDelete` no longer uses JNA's desktop
+  trash API (plain file deletion).
+- `OnnxRotationModel` catches `NoClassDefFoundError` — the KillAura AI
+  setting degrades gracefully.
+- The Microsoft-login JavaFX webview step is now optional reflection
+  code; the account manager keeps using the local web server and device
+  code flows, which work on Android.
+
+## What still works
+
+All modules and ClickGUI, custom fonts, cosmetics and capes, in-game
+sounds (vanilla OpenAL path used by FCL), ViaVersion / ViaBackwards /
+ViaRewind / ViaAprilFools, Baritone, OptiFine (bundled), TheAltening,
+world downloader. Rendering is untouched and GL4ES compatible.
+
+## Install (FOLD launcher / FCL)
+
+1. Download `OpenAugustus.jar` and `OpenAugustus.json`.
+2. Put both files into `<your minecraft folder>/versions/OpenAugustus/`.
+3. In FCL select version **OpenAugustus**, renderer **GL4ES**, runtime
+   **Java 8 (jre-legacy)** or newer.
+4. Play. The launcher provides the Android LWJGL2 / JInput natives
+   automatically (they are deliberately not bundled).
+
+## Verification
+
+- Compiled from source with JDK 8 (Gradle 8.14.3), all 4,477 sources.
+- Class-load audit: 24,955 / 25,033 classes link; the 76 remaining are
+  optional netty/log4j integrations never used by 1.8.9, plus
+  LWJGL/JInput classes the launcher replaces.
+- Headless smoke test boots the real client `Main → Minecraft →
+  startGame → GameSettings` up to Display creation (fails only on the
+  missing X server of the build sandbox, exactly like vanilla 1.8.9).
+- Every class is Java 8 bytecode (version ≤ 52) except 13 log4j
+  multi-release classes that are only loaded on Java 9+ runtimes.
