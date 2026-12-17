@@ -4669,18 +4669,6 @@ movement:
       ' multiplier air backward-sidewaysnotinarow': ''
       ' multiplier ground backward-sideways': ''
       ' multiplier ground backward-sidewaysnotinarow': ''
-  jesus:
-    description: Allows the player to walk on water or other liquid surfaces
-    settings:
-      mode: ''
-      modemodevaluesgroupgroupygroupy: ''
-      speedspeed: ''
-      speedmodifymotiony: ''
-      motion: ''
-      onlymove: ''
-      hidesneakanimation: ''
-      disableatsneak/jump: ''
-      ignoreflowingwaterforce: ''
   noslow:
     description: Prevents or reduces the slowdown effect caused by certain actions
     settings:
@@ -26519,11 +26507,11 @@ world:
       ignorespeedmotion: ''
       sneakatrotation: ''
       stopatrotation: ''
-      godbridginggroupygroupy: ''
-      godbridge: ''
-      disablegodbridgesafetyfeature: ''
-      resetgodbridgeafterxjumps: ''
-      resetgodbridgeafterxjumpsnotinarow: ''
+      fastbridginggroupygroupy: ''
+      fastbridge: ''
+      disablefastbridgesafetyfeature: ''
+      resetfastbridgeafterxjumps: ''
+      resetfastbridgeafterxjumpsnotinarow: ''
       jumpafterxblocks: ''
       jumpafterxblocksnotinarow: ''
       jumpdelayafterplace: ''
@@ -26962,10 +26950,6 @@ misc:
       sprintsettingsgroupygroupy: ''
       sprintforcedisable modules for x ms: ''
       sprintretoggle modules after x ms: ''
-      jesus: ''
-      jesussettingsgroupygroupy: ''
-      jesusforcedisable modules for x ms: ''
-      jesusretoggle modules after x ms: ''
       noslow: ''
       noslowsettingsgroupygroupy: ''
       noslowforcedisable modules for x ms: ''

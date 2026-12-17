@@ -380,8 +380,8 @@ public class AutoWalk extends RotationModule implements TickListener, SprintList
    }
 
    public void computePath(PathBlockPos pathBlockPos, PathBlockPos pathBlockPos2) {
-      boolean isToggled = Augustus.getInstance().getModuleManager().jesus.isToggled();
-      boolean flag = isToggled && Augustus.getInstance().getModuleManager().jesus.mode.getSelectedValue().equalsIgnoreCase("dolphin");
+      boolean isToggled = false;
+      boolean flag = false;
       AStarPathFinder aStarPathFinder = new AStarPathFinder(pathBlockPos, pathBlockPos2, isToggled && !flag, flag, false);
       aStarPathFinder.smoothPath = true;
       this.pathNodes = aStarPathFinder.computePath(true, (long)this.maxSearchTime.getValue());

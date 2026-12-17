@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.augustus.modules.ModuleManager;
-import net.augustus.modules.modes.jesus.SolidJesusMode;
 import net.augustus.Augustus;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.IProperty;
@@ -62,7 +61,7 @@ public abstract class BlockLiquid extends Block {
 
    @Override
    public Vec3 modifyAcceleration(World world, BlockPos pos, Entity entity, Vec3 vec) {
-      return entity instanceof EntityPlayerSP && Augustus.getInstance().getModuleManager().jesus.shouldIgnoreWaterFlow() ? new Vec3(vec) : vec.add(this.getFlowVector(world, pos));
+      return vec.add(this.getFlowVector(world, pos));
    }
 
    @Override
@@ -100,20 +99,7 @@ public abstract class BlockLiquid extends Block {
 
    @Override
    public AxisAlignedBB getCollisionBoundingBox(World world, IBlockState state, int n, int n2, int n3) {
-      ModuleManager moduleManager = Augustus.getInstance().getModuleManager();
-      if (moduleManager.jesus.isToggled() && moduleManager.jesus.mode.getAbstractSubMode() instanceof SolidJesusMode && moduleManager.jesus.isLiquidSolidEnabled()) {
-         SolidJesusMode abstractSubMode = (SolidJesusMode)moduleManager.jesus.mode.getAbstractSubMode();
-         double d = (double)n2 + this.maxY;
-         if (abstractSubMode.userWaterBlockBounds.getValue()) {
-            d -= (double)getLiquidHeightPercent((Integer)state.getValue(LEVEL));
-         }
-
-         return AxisAlignedBB.fromBounds(
-            (double)n + this.minX, (double)n2 + this.minY, (double)n3 + this.minZ, (double)n + this.maxX, d, (double)n3 + this.maxZ
-         );
-      } else {
-         return null;
-      }
+      return null;
    }
 
    @Override

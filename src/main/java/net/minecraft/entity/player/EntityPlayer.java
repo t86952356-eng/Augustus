@@ -1818,16 +1818,6 @@ public abstract class EntityPlayer extends EntityLivingBase {
          this.motionY = motionY2 * 0.6;
          this.jumpMovementFactor = jumpMovementFactor2;
       } else {
-         if (this.isInWater() && !this.isRiding() && ClientManagers.moduleManager.jesus.isToggled() && ClientManagers.moduleManager.jesus.mode.getSelectedValue().equals("1.13")) {
-            double yCoord = this.getVectorForRotation(this.rotationPitch, this.rotationYaw).yCoord;
-            double d = yCoord < -0.2 ? 0.085 : 0.06;
-            if (yCoord <= 0.0
-               || this.jumping
-               || !(this.entityWorld.getBlockState(new BlockPos(this.posX, this.posY + 1.0 - 0.1, this.posZ)).getBlock() instanceof BlockLiquid)) {
-               this.motionY = this.motionY + (yCoord - this.motionY) * d;
-            }
-         }
-
          super.moveEntityWithHeading(f, f2);
       }
 

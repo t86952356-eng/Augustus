@@ -47,8 +47,8 @@ public class PathFinderDebug extends Module implements RenderListener, TickListe
          String str = pathBlockPos.toKeyString();
          if (!this.lastStartPosKey.equals(str) && pathBlockPos.distanceTo(pathBlockPos2) < 500.0) {
             this.lastStartPosKey = str;
-            boolean isToggled = Augustus.getInstance().getModuleManager().jesus.isToggled();
-            boolean flag = isToggled && Augustus.getInstance().getModuleManager().jesus.mode.getSelectedValue().equalsIgnoreCase("dolphin");
+            boolean isToggled = false;
+            boolean flag = false;
             this.computedPath = new AStarPathFinder(pathBlockPos, pathBlockPos2, isToggled && !flag, flag, false).computePath(true, 50L);
          }
       }

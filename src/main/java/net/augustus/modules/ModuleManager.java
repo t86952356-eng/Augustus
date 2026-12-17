@@ -107,7 +107,6 @@ import net.augustus.modules.movement.Fly;
 import net.augustus.modules.movement.FreeCam;
 import net.augustus.modules.movement.HeadHitter;
 import net.augustus.modules.movement.HighJump;
-import net.augustus.modules.movement.Jesus;
 import net.augustus.modules.movement.LongJump;
 import net.augustus.modules.movement.MotionModifier;
 import net.augustus.modules.movement.MovementRecorder;
@@ -396,7 +395,6 @@ public class ModuleManager {
    public final BlockMarker blockMarker;
    public final NoPotionParticles noPotionParticles;
    public final Sprint sprint;
-   public final Jesus jesus;
    public final NoSlow noSlow;
    public final Speed speed;
    public final Timer timer;
@@ -650,7 +648,6 @@ public class ModuleManager {
       this.blockMarker = new BlockMarker();
       this.noPotionParticles = new NoPotionParticles();
       this.sprint = new Sprint();
-      this.jesus = new Jesus();
       this.noSlow = new NoSlow();
       this.speed = new Speed();
       this.timer = new Timer();

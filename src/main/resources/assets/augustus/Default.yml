@@ -1808,9 +1808,6 @@ movement:
   sprint:
     description: Enables automatic sprinting while moving in the game
     settings: {}
-  jesus:
-    description: Allows the player to walk on water or other liquid surfaces
-    settings: {}
   noslow:
     description: Prevents or reduces the slowdown effect caused by certain actions
     settings: {}

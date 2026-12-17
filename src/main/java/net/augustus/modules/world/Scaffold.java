@@ -250,10 +250,10 @@ public class Scaffold
    public final BooleanValue ignoreSpeedMotion;
    private final BooleanValue sneakAtRotation;
    private final BooleanValue stopAtRotation;
-   public final SettingGroup godBridging;
-   public final BooleanValue godBridge;
-   public final BooleanValue disableGodbridgeSafetyFeature;
-   public final RandomizedRangeSettings resetGodBridgeAfterXJumps;
+   public final SettingGroup fastBridging;
+   public final BooleanValue fastBridge;
+   public final BooleanValue disableFastbridgeSafetyFeature;
+   public final RandomizedRangeSettings resetFastBridgeAfterXJumps;
    public final RandomizedRangeSettings jumpAfterXBlocks;
    public final RandomizedRangeSettings jumpDelayAfterPlace;
    public final RandomizedRangeSettings startDelay;
@@ -361,17 +361,17 @@ public class Scaffold
    private int minOffGroundSneakDiagonal;
    private int maxOffGroundSneakDiagonal;
    private double expandAirYOffset;
-   private boolean godBridgeResetting;
-   private int godBridgePlacedBlocks;
-   private int godBridgeSetupTicks;
-   private int godBridgeJumpCount;
-   private int ticksSinceGodBridgePlace;
-   private int godBridgeSneakSetupTicks;
-   private double lastGodBridgePosX;
-   private double lastGodBridgePosZ;
+   private boolean fastBridgeResetting;
+   private int fastBridgePlacedBlocks;
+   private int fastBridgeSetupTicks;
+   private int fastBridgeJumpCount;
+   private int ticksSinceFastBridgePlace;
+   private int fastBridgeSneakSetupTicks;
+   private double lastFastBridgePosX;
+   private double lastFastBridgePosZ;
    private boolean wasCardinalDirection;
    private boolean safeWalkEdgeDetected;
-   private boolean godBridgeJumpHeld;
+   private boolean fastBridgeJumpHeld;
    private int blocksPlacedSinceJump;
    private boolean yawRandomizationTriggered;
    private boolean pitchRandomizationTriggered;
@@ -722,23 +722,23 @@ public class Scaffold
       this.ignoreSpeedMotion = new BooleanValue(this, "IgnoreSpeedMotion", false, this.movement);
       this.sneakAtRotation = new BooleanValue(this, "SneakAtRotation", false, this.movement);
       this.stopAtRotation = new BooleanValue(this, "StopAtRotation", false, this.movement);
-      this.godBridging = new SettingGroup(this, "GodBridging", true, this.movement);
-      this.godBridge = new BooleanValue(this, "GodBridge", false, this.godBridging);
-      this.disableGodbridgeSafetyFeature = new BooleanValue(this, "DisableGodbridgeSafetyFeature", false, this.godBridging);
-      RandomizedRangeSettings randomizedRangeSettings34 = new RandomizedRangeSettings(this, "ResetGodBridgeAfterXJumps", 7.0, 8.0, 0.0, 12.0, 0, this.godBridging);
-      booleanValue2 = this.godBridge;
+      this.fastBridging = new SettingGroup(this, "FastBridging", true, this.movement);
+      this.fastBridge = new BooleanValue(this, "FastBridge", false, this.fastBridging);
+      this.disableFastbridgeSafetyFeature = new BooleanValue(this, "DisableFastbridgeSafetyFeature", false, this.fastBridging);
+      RandomizedRangeSettings randomizedRangeSettings34 = new RandomizedRangeSettings(this, "ResetFastBridgeAfterXJumps", 7.0, 8.0, 0.0, 12.0, 0, this.fastBridging);
+      booleanValue2 = this.fastBridge;
       BooleanValue booleanValue66 = booleanValue2;
-      this.resetGodBridgeAfterXJumps = (RandomizedRangeSettings)randomizedRangeSettings34.withVisibility(() -> booleanValue66.getValue());
-      RandomizedRangeSettings randomizedRangeSettings35 = (new RandomizedRangeSettings(this, "JumpAfterXBlocks", 8.0, 8.0, 0.0, 9.0, 0, this.godBridging)).withoutNotInARow();
-      booleanValue2 = this.godBridge;
+      this.resetFastBridgeAfterXJumps = (RandomizedRangeSettings)randomizedRangeSettings34.withVisibility(() -> booleanValue66.getValue());
+      RandomizedRangeSettings randomizedRangeSettings35 = (new RandomizedRangeSettings(this, "JumpAfterXBlocks", 8.0, 8.0, 0.0, 9.0, 0, this.fastBridging)).withoutNotInARow();
+      booleanValue2 = this.fastBridge;
       BooleanValue booleanValue67 = booleanValue2;
       this.jumpAfterXBlocks = (RandomizedRangeSettings)randomizedRangeSettings35.withVisibility(() -> booleanValue67.getValue());
-      RandomizedRangeSettings randomizedRangeSettings36 = new RandomizedRangeSettings(this, "JumpDelayAfterPlace", 0.0, 0.0, 0.0, 1.0, 0, this.godBridging);
-      booleanValue2 = this.godBridge;
+      RandomizedRangeSettings randomizedRangeSettings36 = new RandomizedRangeSettings(this, "JumpDelayAfterPlace", 0.0, 0.0, 0.0, 1.0, 0, this.fastBridging);
+      booleanValue2 = this.fastBridge;
       BooleanValue booleanValue68 = booleanValue2;
       this.jumpDelayAfterPlace = (RandomizedRangeSettings)randomizedRangeSettings36.withVisibility(() -> booleanValue68.getValue());
-      RandomizedRangeSettings randomizedRangeSettings37 = (new RandomizedRangeSettings(this, "StartDelay", 10.0, 13.0, 8.0, 20.0, 0, this.godBridging)).withoutNotInARow();
-      booleanValue2 = this.godBridge;
+      RandomizedRangeSettings randomizedRangeSettings37 = (new RandomizedRangeSettings(this, "StartDelay", 10.0, 13.0, 8.0, 20.0, 0, this.fastBridging)).withoutNotInARow();
+      booleanValue2 = this.fastBridge;
       BooleanValue booleanValue69 = booleanValue2;
       this.startDelay = (RandomizedRangeSettings)randomizedRangeSettings37.withVisibility(() -> booleanValue69.getValue());
       this.moonWalking = new SettingGroup(this, "MoonWalking", true, this.movement);
@@ -926,17 +926,17 @@ public class Scaffold
       this.minOffGroundSneakDiagonal = 0;
       this.maxOffGroundSneakDiagonal = 10;
       this.expandAirYOffset = 0.0;
-      this.godBridgeResetting = false;
-      this.godBridgePlacedBlocks = 0;
-      this.godBridgeSetupTicks = 0;
-      this.godBridgeJumpCount = 0;
-      this.ticksSinceGodBridgePlace = 0;
-      this.godBridgeSneakSetupTicks = 0;
-      this.lastGodBridgePosX = 0.0;
-      this.lastGodBridgePosZ = 0.0;
+      this.fastBridgeResetting = false;
+      this.fastBridgePlacedBlocks = 0;
+      this.fastBridgeSetupTicks = 0;
+      this.fastBridgeJumpCount = 0;
+      this.ticksSinceFastBridgePlace = 0;
+      this.fastBridgeSneakSetupTicks = 0;
+      this.lastFastBridgePosX = 0.0;
+      this.lastFastBridgePosZ = 0.0;
       this.wasCardinalDirection = false;
       this.safeWalkEdgeDetected = false;
-      this.godBridgeJumpHeld = false;
+      this.fastBridgeJumpHeld = false;
       this.blocksPlacedSinceJump = 0;
       this.yawRandomizationTriggered = false;
       this.pitchRandomizationTriggered = false;
@@ -994,14 +994,14 @@ public class Scaffold
       this.minimalMouseYawOffset = 0.0F;
       this.minimalMousePitchOffset = 0.0F;
       this.sneakIntervalBlocksDiagonal = 0;
-      this.godBridgePlacedBlocks = 0;
+      this.fastBridgePlacedBlocks = 0;
       this.placedBlockSinceEnable = false;
       this.blocksSinceLastSneak = 0;
-      this.godBridgeResetting = true;
-      this.godBridgeSetupTicks = 0;
+      this.fastBridgeResetting = true;
+      this.fastBridgeSetupTicks = 0;
       this.safeWalkEdgeDetected = false;
-      this.godBridgeJumpCount = 0;
-      this.godBridgeJumpHeld = false;
+      this.fastBridgeJumpCount = 0;
+      this.fastBridgeJumpHeld = false;
       this.sneakIntervalBlocksForward = 0;
       mc.getTimer().timerSpeed = 1.0F;
       this.enableTimer.reset();
@@ -1011,9 +1011,9 @@ public class Scaffold
       this.strafeYawOffset = this.strafeYawOffset > 0.0F ? (float)this.strafeDegree.nextValue() : (float)(-this.strafeDegree.nextValue());
       this.startDelay.nextValue();
       this.jumpDelayAfterPlace.nextValue();
-      this.resetGodBridgeAfterXJumps.nextValue();
+      this.resetFastBridgeAfterXJumps.nextValue();
       this.jumpAfterXBlocks.nextValue();
-      this.godBridgeSneakSetupTicks = DefaultRandomGenerator.instance.nextInt((byte)5, (byte)7);
+      this.fastBridgeSneakSetupTicks = DefaultRandomGenerator.instance.nextInt((byte)5, (byte)7);
       this.jumpAfterXBlocks.nextValue();
       this.sneakTicks.nextValue();
       this.blocksPlacedSinceJump = this.jumpOnlyWhileSpacePressed.getValue() ? 10000 : 0;
@@ -1385,9 +1385,9 @@ flag3 = true;
                         .onPlayerRightClick(mc.thePlayer, mc.theWorld, mc.thePlayer.getHeldItem(), hit.getBlockPos(), hit.sideHit, hit.hitVec)) {
                         this.hasPlacedFirstBlock = true;
                         this.placedBlocksSinceSneak++;
-                        this.godBridgePlacedBlocks++;
+                        this.fastBridgePlacedBlocks++;
                         this.blocksPlacedSinceJump++;
-                        this.ticksSinceGodBridgePlace = 0;
+                        this.ticksSinceFastBridgePlace = 0;
                         this.lastRightClickTimer.reset();
                         this.lastPlaceTimer.reset();
                         flag10 = false;
@@ -1425,7 +1425,7 @@ flag3 = true;
 
                if (mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK
                   && mc.theWorld.getBlockState(mc.objectMouseOver.getBlockPos()).getBlock().getMaterial() != Material.air
-                  && (!this.godBridge.getValue() || !this.godBridgeResetting || this.godBridgeJumpHeld)) {
+                  && (!this.fastBridge.getValue() || !this.fastBridgeResetting || this.fastBridgeJumpHeld)) {
                   BlockPos blockPos2 = mc.objectMouseOver.getBlockPos();
                   EnumFacing sideHit = mc.objectMouseOver.sideHit;
                   if (sideHit == EnumFacing.UP) {
@@ -1640,8 +1640,8 @@ flag3 = true;
                }
             }
 
-            if (event.getMoveForward() == 0.0F && event.getMoveStrafe() == 0.0F && this.godBridge.getValue() && !this.godBridgeResetting && mc.thePlayer.onGround) {
-               this.resetGodBridgeState();
+            if (event.getMoveForward() == 0.0F && event.getMoveStrafe() == 0.0F && this.fastBridge.getValue() && !this.fastBridgeResetting && mc.thePlayer.onGround) {
+               this.resetFastBridgeState();
             }
 
             if (this.targetBlockPos != null
@@ -2018,8 +2018,8 @@ flag3 = true;
                this.intave14TimeBlockPlaceCheck.onMoveInput(event);
             }
 
-            if (this.godBridge.getValue()) {
-               this.handleGodBridgeInput(event);
+            if (this.fastBridge.getValue()) {
+               this.handleFastBridgeInput(event);
             }
 
             this.lastAppliedStrafeInput = event.getMoveForward() != 0.0F ? (int)event.getMoveStrafe() : (int)event.getMoveForward();
@@ -2027,74 +2027,74 @@ flag3 = true;
       }
    }
 
-   private void handleGodBridgeInput(EventMoveInput event) {
+   private void handleFastBridgeInput(EventMoveInput event) {
       if (mc.gameSettings.keyBindJump.isKeyDown()) {
-         this.godBridgeJumpHeld = true;
-         this.resetGodBridgeState();
-      } else if (this.godBridgeJumpHeld) {
+         this.fastBridgeJumpHeld = true;
+         this.resetFastBridgeState();
+      } else if (this.fastBridgeJumpHeld) {
          if (mc.thePlayer.onGroundTicks > 2) {
-            this.godBridgeJumpHeld = false;
+            this.fastBridgeJumpHeld = false;
          }
       } else {
          boolean wasCardinalDirection2 = this.wasCardinalDirection;
          this.wasCardinalDirection = RotationUtil.isNearCardinalYaw(Augustus.getInstance().getYawPitchHelper().realYaw);
          if (wasCardinalDirection2 != this.wasCardinalDirection) {
-            this.resetGodBridgeState();
+            this.resetFastBridgeState();
          }
 
          if (!RotationUtil.isNearCardinalYaw(Augustus.getInstance().getYawPitchHelper().realYaw)) {
-            if (this.godBridgeResetting && !this.disableGodbridgeSafetyFeature.getValue()) {
+            if (this.fastBridgeResetting && !this.disableFastbridgeSafetyFeature.getValue()) {
                event.setSneak(true);
-               if (event.getMoveForward() > 0.0F && this.safeWalkEdgeDetected && this.lastGodBridgePosX == mc.thePlayer.posX && this.lastGodBridgePosZ == mc.thePlayer.posZ || this.godBridgeSetupTicks > 3) {
+               if (event.getMoveForward() > 0.0F && this.safeWalkEdgeDetected && this.lastFastBridgePosX == mc.thePlayer.posX && this.lastFastBridgePosZ == mc.thePlayer.posZ || this.fastBridgeSetupTicks > 3) {
                   event.setMoveForward(0.0F);
                   event.setMoveStrafe(0.0F);
-                  this.godBridgeSetupTicks++;
-                  if ((double)this.godBridgeSetupTicks > this.startDelay.nextValue() - 4.0) {
-                     if ((double)this.godBridgeSetupTicks < this.startDelay.nextValue() - 4.0 + 5.0) {
+                  this.fastBridgeSetupTicks++;
+                  if ((double)this.fastBridgeSetupTicks > this.startDelay.nextValue() - 4.0) {
+                     if ((double)this.fastBridgeSetupTicks < this.startDelay.nextValue() - 4.0 + 5.0) {
                         event.setMoveStrafe(1.0F);
-                     } else if ((double)this.godBridgeSetupTicks < this.startDelay.nextValue() - 4.0 + 7.0) {
+                     } else if ((double)this.fastBridgeSetupTicks < this.startDelay.nextValue() - 4.0 + 7.0) {
                         event.setMoveForward(-1.0F);
                      } else {
-                        this.godBridgeResetting = false;
+                        this.fastBridgeResetting = false;
                      }
                   }
                }
             }
 
-            this.lastGodBridgePosX = mc.thePlayer.posX;
-            this.lastGodBridgePosZ = mc.thePlayer.posZ;
+            this.lastFastBridgePosX = mc.thePlayer.posX;
+            this.lastFastBridgePosZ = mc.thePlayer.posZ;
          } else {
-            if (this.godBridgePlacedBlocks >= this.jumpAfterXBlocks.getLastIntValue() && this.ticksSinceGodBridgePlace >= this.jumpDelayAfterPlace.getLastIntValue()) {
-               this.ticksSinceGodBridgePlace = 0;
-               this.godBridgeJumpCount++;
+            if (this.fastBridgePlacedBlocks >= this.jumpAfterXBlocks.getLastIntValue() && this.ticksSinceFastBridgePlace >= this.jumpDelayAfterPlace.getLastIntValue()) {
+               this.ticksSinceFastBridgePlace = 0;
+               this.fastBridgeJumpCount++;
                this.jumpAfterXBlocks.nextValue();
                this.jumpDelayAfterPlace.nextValue();
-               if (this.godBridgeJumpCount >= this.resetGodBridgeAfterXJumps.getLastIntValue()) {
-                  this.resetGodBridgeState();
+               if (this.fastBridgeJumpCount >= this.resetFastBridgeAfterXJumps.getLastIntValue()) {
+                  this.resetFastBridgeState();
                } else {
                   event.setJump(true);
-                  this.godBridgePlacedBlocks = 0;
+                  this.fastBridgePlacedBlocks = 0;
                }
             }
 
-            this.ticksSinceGodBridgePlace++;
-            if (!this.godBridgeResetting) {
+            this.ticksSinceFastBridgePlace++;
+            if (!this.fastBridgeResetting) {
                event.setMoveStrafe(0.0F);
             } else {
-               this.godBridgePlacedBlocks = 0;
-               if (!(event.getMoveForward() <= 0.0F) && !this.alignGodBridgePosition(event) && (this.safeWalkEdgeDetected || this.godBridgeSetupTicks > 3)) {
-                  if (this.godBridgeSetupTicks >= this.startDelay.getLastIntValue()) {
-                     this.godBridgeResetting = false;
+               this.fastBridgePlacedBlocks = 0;
+               if (!(event.getMoveForward() <= 0.0F) && !this.alignFastBridgePosition(event) && (this.safeWalkEdgeDetected || this.fastBridgeSetupTicks > 3)) {
+                  if (this.fastBridgeSetupTicks >= this.startDelay.getLastIntValue()) {
+                     this.fastBridgeResetting = false;
                   } else {
-                     this.godBridgeSetupTicks++;
+                     this.fastBridgeSetupTicks++;
                      event.setMoveForward(0.0F);
                      event.setMoveStrafe(0.0F);
-                     if (this.godBridgeSetupTicks < this.godBridgeSneakSetupTicks) {
+                     if (this.fastBridgeSetupTicks < this.fastBridgeSneakSetupTicks) {
                         event.setSneak(true);
                      }
                   }
                } else {
-                  this.resetGodBridgeState();
+                  this.resetFastBridgeState();
                   event.setSneak(true);
                }
             }
@@ -2285,7 +2285,7 @@ if (this.sneakNoBlocks.getValue()) {
       }
    }
 
-   private boolean alignGodBridgePosition(EventMoveInput event) {
+   private boolean alignFastBridgePosition(EventMoveInput event) {
       boolean flag = false;
       EnumFacing horizontalFacing = mc.thePlayer.getHorizontalFacing(Augustus.getInstance().getYawPitchHelper().realYaw);
       double d = horizontalFacing != EnumFacing.NORTH && horizontalFacing != EnumFacing.SOUTH ? mc.thePlayer.posZ : mc.thePlayer.posX;
@@ -2310,18 +2310,18 @@ if (this.sneakNoBlocks.getValue()) {
       return flag;
    }
 
-   private void resetGodBridgeState() {
-      if (!this.godBridgeResetting) {
-         this.resetGodBridgeAfterXJumps.nextValue();
+   private void resetFastBridgeState() {
+      if (!this.fastBridgeResetting) {
+         this.resetFastBridgeAfterXJumps.nextValue();
          this.startDelay.nextValue();
-         this.godBridgeSneakSetupTicks = DefaultRandomGenerator.instance.nextInt((byte)5, (byte)7);
+         this.fastBridgeSneakSetupTicks = DefaultRandomGenerator.instance.nextInt((byte)5, (byte)7);
       }
 
-      this.godBridgeResetting = true;
-      this.godBridgeSetupTicks = 0;
-      this.godBridgeJumpCount = 0;
-      this.ticksSinceGodBridgePlace = 0;
-      this.godBridgePlacedBlocks = 0;
+      this.fastBridgeResetting = true;
+      this.fastBridgeSetupTicks = 0;
+      this.fastBridgeJumpCount = 0;
+      this.ticksSinceFastBridgePlace = 0;
+      this.fastBridgePlacedBlocks = 0;
    }
 
    private float applyStrictYaw(float f, boolean flag) {
@@ -2685,7 +2685,7 @@ pitch = 80.34F;
 pitch = 80.34F;
 }
 
-      if (this.godBridge.getValue() && !this.godBridgeResetting) {
+      if (this.fastBridge.getValue() && !this.fastBridgeResetting) {
          f = ClientManagers.rotationController.getPreviousRotation().yaw;
       }
 
@@ -2764,7 +2764,7 @@ if (!this.isTellyBridgeEnabled() || this.shouldRotateBackwardInTelly()) {
                return new TuplePair(this.applyMinimalMouseMovement(rotation2), true);
             }
 
-            return this.godBridge.getValue()
+            return this.fastBridge.getValue()
                ? new TuplePair(new Rotation(f, RotationUtil.isNearCardinalYaw(Augustus.getInstance().getYawPitchHelper().realYaw) ? 75.83F : 76.5F), true)
                : new TuplePair(new Rotation(f, pitch), false);
          }
@@ -2902,7 +2902,7 @@ if (!this.isTellyBridgeEnabled() || this.shouldRotateBackwardInTelly()) {
             if (this.isStationaryTowering()) {
                this.applyScaffoldRotation(yaw4, pitch2, (MovingObjectPosition)null);
             } else {
-               if (this.godBridge.getValue()) {
+               if (this.fastBridge.getValue()) {
                   this.applyScaffoldRotation(yaw4, pitch2, (MovingObjectPosition)null);
                   return;
                }
@@ -3225,8 +3225,8 @@ if (!this.isTellyBridgeEnabled() || this.shouldRotateBackwardInTelly()) {
          }
       }
 
-      if (this.godBridge.getValue() && (f != ClientManagers.rotationController.getPreviousRotation().yaw || f2 != ClientManagers.rotationController.getPreviousRotation().pitch)) {
-         this.resetGodBridgeState();
+      if (this.fastBridge.getValue() && (f != ClientManagers.rotationController.getPreviousRotation().yaw || f2 != ClientManagers.rotationController.getPreviousRotation().pitch)) {
+         this.resetFastBridgeState();
       }
 
       ClientManagers.rotationController.requestRotation(new float[]{f, f2}, (byte)-1, this, this.getRotationPriority());
@@ -3918,9 +3918,9 @@ if (!this.isTellyBridgeEnabled() || this.shouldRotateBackwardInTelly()) {
          if (mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, currentItem, mc.objectMouseOver.getBlockPos(), mc.objectMouseOver.sideHit, mc.objectMouseOver.hitVec)) {
             this.hasPlacedFirstBlock = true;
             this.placedBlocksSinceSneak++;
-            this.godBridgePlacedBlocks++;
+            this.fastBridgePlacedBlocks++;
             this.blocksPlacedSinceJump++;
-            this.ticksSinceGodBridgePlace = 0;
+            this.ticksSinceFastBridgePlace = 0;
             this.lastRightClickTimer.reset();
             this.lastPlaceTimer.reset();
             flag2 = false;

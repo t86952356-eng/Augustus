@@ -282,7 +282,7 @@ public class Pathfinder extends Module implements RenderListener, TickListener, 
       if (pathBlockPos2 != null) {
          this.searchOriginPos = interpolatedPos;
          java.util.ArrayList activePathJobs2 = this.activePathJobs;
-         boolean isToggled = Augustus.getInstance().getModuleManager().jesus.isToggled();
+         boolean isToggled = false;
          activePathJobs2.add(new EntityPathJob(this, this.createPathFinder(pathBlockPos, pathBlockPos2, isToggled, flag), entity));
       } else {
          this.currentPath = null;
@@ -308,7 +308,7 @@ public class Pathfinder extends Module implements RenderListener, TickListener, 
       }
 
       java.util.ArrayList list3 = this.selectNearestTargets(list, (int)this.maxConsideredTargets.getValue(true));
-      boolean isToggled = Augustus.getInstance().getModuleManager().jesus.isToggled();
+      boolean isToggled = false;
       Vec3 vec = this.searchOriginPos = mc.thePlayer.getInterpolatedPos(1.0F);
       PathBlockPos pathBlockPos = new PathBlockPos((int)Math.floor(vec.xCoord), (int)Math.floor(vec.yCoord), (int)Math.floor(vec.zCoord));
       this.activePathJobs.clear();

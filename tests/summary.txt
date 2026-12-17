@@ -1,5 +1,5 @@
 OpenAugustus b4.23.3 - Live Module Showcase Test Suite (Native Augustus HUD, Per-Module Tailored Tests)
-Total Modules Verified & Recorded: 249 / 249 (0 runtime errors)
+Total Modules Verified & Recorded: 248 / 248 (0 runtime errors)
 Categories: 9
 Total Video Size: 132.8 MB (854x480 H.264 MP4 @ 20 FPS)
 
@@ -116,7 +116,6 @@ Total Video Size: 132.8 MB (854x480 H.264 MP4 @ 20 FPS)
   PASS | Movement/FreeCam | 867KB | Movement/FreeCam/FreeCam.mp4
   PASS | Movement/HeadHitter | 1153KB | Movement/HeadHitter/HeadHitter.mp4
   PASS | Movement/HighJump | 1221KB | Movement/HighJump/HighJump.mp4
-  PASS | Movement/Jesus | 1074KB | Movement/Jesus/Jesus.mp4
   PASS | Movement/LongJump | 1212KB | Movement/LongJump/LongJump.mp4
   PASS | Movement/MotionModifier | 1088KB | Movement/MotionModifier/MotionModifier.mp4
   PASS | Movement/MovementRecorder | 930KB | Movement/MovementRecorder/MovementRecorder.mp4

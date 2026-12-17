@@ -407,14 +407,6 @@ public class EntityPlayerSP extends AbstractClientPlayer implements Serializable
          }
       }
 
-      if (this.movementInput.sneak
-         && this.isInWater()
-         && !this.capabilities.isFlying
-         && ClientManagers.moduleManager.jesus.isToggled()
-         && ClientManagers.moduleManager.jesus.mode.getSelectedValue().equals("1.13")) {
-         this.motionY += -0.04F;
-      }
-
       if (this.capabilities.isFlying && this.isCurrentViewEntity()) {
          if (this.movementInput.sneak) {
             this.motionY = this.motionY - (double)(this.capabilities.getFlySpeed() * 3.0F);

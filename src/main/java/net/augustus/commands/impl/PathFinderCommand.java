@@ -171,8 +171,8 @@ public class PathFinderCommand extends Command implements RenderListener, Update
                   PathBlockPos pathBlockPos = new PathBlockPos((int)Math.floor(interpolatedPos.xCoord), (int)Math.floor(interpolatedPos.yCoord), (int)Math.floor(interpolatedPos.zCoord));
                   PathBlockPos pathBlockPos2 = new PathBlockPos(n4, n5, n6);
                   long currentTimeMs = System.currentTimeMillis();
-                  boolean isToggled = Augustus.getInstance().getModuleManager().jesus.isToggled();
-                  boolean flag = isToggled && Augustus.getInstance().getModuleManager().jesus.mode.getSelectedValue().equalsIgnoreCase("dolphin");
+                  boolean isToggled = false;
+                  boolean flag = false;
                   AStarPathFinder aStarPathFinder = new AStarPathFinder(pathBlockPos, pathBlockPos2, isToggled && !flag, flag, false);
                   aStarPathFinder.smoothPath = true;
                   ArrayList list = aStarPathFinder.computePath(true, 10000L);
