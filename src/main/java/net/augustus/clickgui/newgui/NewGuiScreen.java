@@ -9,11 +9,11 @@ import net.augustus.modules.Categorys;
 import net.augustus.modules.Module;
 import net.augustus.modules.render.NewGUI;
 import net.augustus.render.RenderUtil;
+import net.augustus.settings.Setting;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
 
 /**
  * Main screen of the NewGUI. The panel (400x300, radius 12), the open/close
@@ -25,6 +25,10 @@ import org.lwjgl.input.Mouse;
  * Rendering happens in standard scaled GUI coordinates (like Rise); the size
  * setting scales the whole panel around its center and mouse coordinates are
  * inverse-mapped, so hit testing always matches what is drawn.
+ *
+ * Extras on top of Rise: a search box at the top of the content column that
+ * filters modules across all categories, and a "Theme" entry at the end of the
+ * sidebar with ten two-color fade presets for the whole menu.
  */
 public class NewGuiScreen extends GuiScreen {
 
@@ -32,6 +36,28 @@ public class NewGuiScreen extends GuiScreen {
    public static final double PANEL_H = 300.0;
    public static final double ROUND = 12.0;
    public static final double ROW_GAP = 7.0;
+
+   /** y of the search text below the 15px drag strip. */
+   public static final double SEARCH_DY = 16.0;
+   /** First row top, below search text + underline. */
+   public static final double CONTENT_DY = 39.0;
+   /** Visible height of the content column (CONTENT_DY .. PANEL_H - 7). */
+   public static final double CONTENT_VISIBLE = PANEL_H - CONTENT_DY - 7.0;
+
+   // ---- Theme presets (two-color fades, applied to the whole NewGUI) ----
+   public static final int THEME_COUNT = 10;
+   private static final String[] THEME_NAMES = {
+      "Sunset", "Ocean", "Forest", "Lava", "Candy",
+      "Aurora", "Mono", "Gold", "Cyber", "Rose"
+   };
+   private static final int[] THEME_A = {
+      0xFFFF7A59, 0xFF4FC3F7, 0xFF66BB6A, 0xFFFF6D00, 0xFFF48FB1,
+      0xFF4DD0E1, 0xFFE0E0E0, 0xFFFFD54F, 0xFF00E5FF, 0xFFFF8A80
+   };
+   private static final int[] THEME_B = {
+      0xFFFF4D8D, 0xFF2962FF, 0xFF00BFA5, 0xFFD50000, 0xFFCE93D8,
+      0xFF7C4DFF, 0xFF9E9E9E, 0xFFFF8F00, 0xFFD500F9, 0xFFC51162
+   };
 
    private final NewGUI newGui;
 
@@ -47,6 +73,8 @@ public class NewGuiScreen extends GuiScreen {
 
    private final NewGuiSidebar sidebar = new NewGuiSidebar();
    private final NewGuiScroll scroll = new NewGuiScroll();
+   private final NewGuiTextBox searchBox = new NewGuiTextBox("Search modules...", 275.0F);
+   private boolean themeMode;
 
    private final List allRows = new ArrayList();
    private List currentRows = new ArrayList();
@@ -136,7 +164,7 @@ public class NewGuiScreen extends GuiScreen {
    }
 
    private void switchCategory(Categorys category) {
-      if (category == this.currentCategory) {
+      if (category == null || category == this.currentCategory) {
          return;
       }
       this.prevCategory = this.currentCategory;
@@ -202,6 +230,53 @@ public class NewGuiScreen extends GuiScreen {
       return new double[]{(mouseX - this.translateX()) / s, (mouseY - this.translateY()) / s};
    }
 
+   private double contentX() {
+      return this.panelX + NewGuiSidebar.WIDTH + 8.0;
+   }
+
+   private double contentTop() {
+      return this.panelY + CONTENT_DY;
+   }
+
+   // ------------------------------------------------------------------
+   // search / theme helpers
+   // ------------------------------------------------------------------
+
+   private String searchQuery() {
+      return this.searchBox.getText().trim();
+   }
+
+   private boolean isSearching() {
+      return !this.searchQuery().isEmpty();
+   }
+
+   private List filterRows(String query) {
+      String q = query.toLowerCase();
+      List result = new ArrayList();
+      for (Object object : this.allRows) {
+         NewGuiModuleRow row = (NewGuiModuleRow)object;
+         if (row.getModule().getModuleName().toLowerCase().contains(q)) {
+            result.add(row);
+         }
+      }
+      return result;
+   }
+
+   private List visibleRows() {
+      if (this.isSearching()) {
+         return this.filterRows(this.searchQuery());
+      }
+      if (this.themeMode) {
+         return null;
+      }
+      long switchElapsed = System.currentTimeMillis() - this.switchTimer;
+      return switchElapsed < 200L && this.prevRows != null ? this.prevRows : this.currentRows;
+   }
+
+   public int currentThemeIndex() {
+      return (int)this.newGui.getThemePreset().getValue();
+   }
+
    // ------------------------------------------------------------------
    // rendering
    // ------------------------------------------------------------------
@@ -230,9 +305,14 @@ public class NewGuiScreen extends GuiScreen {
       NewGuiContext.panelW = PANEL_W;
       NewGuiContext.panelH = PANEL_H;
       NewGuiContext.contentRight = this.panelX + PANEL_W - 4.0;
-      NewGuiContext.accent = net.augustus.Augustus.getInstance().getClientColor();
       NewGuiContext.inputEnabled = !this.closing;
       NewGuiContext.opacity = Math.max(0, Math.min(255, opacity));
+
+      // accent: selected Theme preset overrides the client color
+      int themeIdx = this.currentThemeIndex();
+      boolean hasTheme = themeIdx >= 0 && themeIdx < THEME_COUNT;
+      NewGuiContext.accent = hasTheme ? THEME_A[themeIdx] : net.augustus.Augustus.getInstance().getClientColor();
+      NewGuiContext.themeColor = hasTheme ? THEME_B[themeIdx] : NewGuiContext.accent;
 
       this.scroll.update();
 
@@ -249,7 +329,7 @@ public class NewGuiScreen extends GuiScreen {
          NewGuiRender.dropShadow(px, py, (float)PANEL_W, (float)PANEL_H, (float)ROUND, 10, 6.0F, (int)(26.0 * this.opacityAnim.getValue()));
       }
       if (this.newGui.getGlow().getValue() && opacity > 0) {
-         NewGuiRender.glow(px, py, (float)PANEL_W, (float)PANEL_H, (float)ROUND, NewGuiContext.accent, 8, 7.0F);
+         NewGuiRender.glow(px, py, (float)PANEL_W, (float)PANEL_H, (float)ROUND, NewGuiContext.themeColor, 8, 7.0F);
       }
 
       // ---- panel background ----
@@ -271,12 +351,16 @@ public class NewGuiScreen extends GuiScreen {
       GL_SCISSOR(true);
       RenderUtil.scissorRect((float)scX, (float)scY, (float)scX2, (float)scY2);
 
-      // ---- category content (200ms crossfade) ----
-      long switchElapsed = System.currentTimeMillis() - this.switchTimer;
-      List rowsToDraw = switchElapsed < 200L && this.prevRows != null ? this.prevRows : this.currentRows;
+      // ---- content (search results > theme picker > category crossfade) ----
+      List rowsToDraw = this.visibleRows();
       this.drawRows(rowsToDraw, bx, by, opacity);
+      this.drawSearchBox(opacity);
+      if (this.themeMode && !this.isSearching()) {
+         this.drawThemePicker(this.contentX(), this.contentTop() + this.scroll.getScroll(), opacity);
+      }
 
       // ---- flash overlay covering the switch ----
+      long switchElapsed = System.currentTimeMillis() - this.switchTimer;
       if (switchElapsed <= 400L) {
          double inner;
          if (switchElapsed < 200L) {
@@ -307,13 +391,49 @@ public class NewGuiScreen extends GuiScreen {
       super.drawScreen(mouseX, mouseY, partialTicks);
    }
 
+   private void drawSearchBox(int opacity) {
+      double x = this.contentX();
+      this.searchBox.setPosition(x, this.panelY + SEARCH_DY);
+      this.searchBox.draw(Math.max(1, opacity));
+
+      // thin accent underline: brighter while the box is focused
+      java.awt.Color accent = new java.awt.Color(NewGuiContext.accent, true);
+      float lineAlpha = (this.searchBox.isSelected() ? 0.85F : 0.40F) * ((float)opacity / 255.0F);
+      RenderUtil.drawRect(
+         (float)x,
+         (float)(this.panelY + SEARCH_DY + 18.0),
+         (float)(x + 283.0),
+         (float)(this.panelY + SEARCH_DY + 19.0),
+         (float)accent.getRed() / 255.0F,
+         (float)accent.getGreen() / 255.0F,
+         (float)accent.getBlue() / 255.0F,
+         lineAlpha
+      );
+   }
+
    private void drawRows(List rows, double bx, double by, int opacity) {
       if (rows == null || rows.isEmpty()) {
+         this.scroll.setContentExtent(0.0);
          return;
       }
 
-      double rowsX = this.panelX + NewGuiSidebar.WIDTH + 8.0;
-      double y = this.panelY + 7.0 + this.scroll.getScroll();
+      // Refresh conditional visibility first so groups like a mode's value
+      // group (visibleWhen -> hasVisibleChildren) appear with the selected mode.
+      for (Object object : rows) {
+         Module module = ((NewGuiModuleRow)object).getModule();
+         List settings = module.getSettings();
+         if (settings == null) {
+            continue;
+         }
+         for (Object setting : settings) {
+            if (setting instanceof Setting) {
+               ((Setting)setting).updateVisibility();
+            }
+         }
+      }
+
+      double rowsX = this.contentX();
+      double y = this.contentTop() + this.scroll.getScroll();
       double total = 0.0;
       for (Object object : rows) {
          NewGuiModuleRow row = (NewGuiModuleRow)object;
@@ -322,10 +442,102 @@ public class NewGuiScreen extends GuiScreen {
          total += row.getHeight() + ROW_GAP;
       }
 
-      this.scroll.setContentExtent(-total + PANEL_H - 7.0);
-      if (rows == this.currentRows) {
-         this.scroll.drawIndicator(this.panelX + PANEL_W - 4.0, this.panelY + 7.0, PANEL_H - 14.0);
+      this.scroll.setContentExtent(-total + CONTENT_VISIBLE);
+      this.scroll.drawIndicator(this.panelX + PANEL_W - 4.0, this.contentTop(), CONTENT_VISIBLE);
+   }
+
+   private void drawThemePicker(double x, double y, int opacity) {
+      double cellW = (NewGuiModuleRow.WIDTH - 8.0) / 2.0;
+      double cellH = 34.0;
+      double gapX = 8.0;
+      double gapY = 8.0;
+      int selected = this.currentThemeIndex();
+
+      for (int i = 0; i < THEME_COUNT; i++) {
+         int col = i % 2;
+         int rowI = i / 2;
+         double cx = x + (double)col * (cellW + gapX);
+         double cy = y + (double)rowI * (cellH + gapY);
+
+         int ca = NewGuiColors.withAlpha(THEME_A[i], opacity);
+         int cb = NewGuiColors.withAlpha(THEME_B[i], opacity);
+
+         // rounded base + inset two-color vertical fade
+         RenderUtil.drawRoundedRect((float)cx, (float)cy, (float)(cx + cellW), (float)(cy + cellH), 6.0F, 1, ca);
+         NewGuiRender.gradientRect(
+            (float)(cx + 2.0),
+            (float)(cy + 2.0),
+            (float)(cx + cellW - 2.0),
+            (float)(cy + cellH - 2.0),
+            ca,
+            cb,
+            true
+         );
+
+         // hover feedback
+         if (NewGuiRender.hover(cx, cy, cellW, cellH, NewGuiContext.mouseX, NewGuiContext.mouseY)) {
+            RenderUtil.drawRoundedRect(
+               (float)cx,
+               (float)cy,
+               (float)(cx + cellW),
+               (float)(cy + cellH),
+               6.0F,
+               1,
+               NewGuiColors.withAlpha(java.awt.Color.BLACK.getRGB(), NewGuiColors.scaleAlpha(45, opacity))
+            );
+         }
+
+         // name label
+         this.drawThemeLabel(cx, cy, cellH, opacity, i);
+
+         // selection outline in the active accent
+         if (i == selected) {
+            RenderUtil.drawRoundedRectOutline(
+               (float)cx,
+               (float)cy,
+               (float)(cx + cellW),
+               (float)(cy + cellH),
+               6.0F,
+               1,
+               2,
+               NewGuiContext.accent
+            );
+         }
       }
+
+      this.scroll.setContentExtent(0.0);
+   }
+
+   private void drawThemeLabel(double cx, double cy, double cellH, int opacity, int i) {
+      net.augustus.font.CustomFontUtil font = NewGuiFonts.font(16);
+      double labelY = cy + cellH - 6.0 - (double)font.getFontHeight();
+      font.drawString(
+         THEME_NAMES[i],
+         cx + 6.0,
+         labelY,
+         NewGuiColors.withAlpha(java.awt.Color.WHITE.getRGB(), NewGuiColors.scaleAlpha(235, opacity))
+      );
+   }
+
+   private boolean clickThemePicker(double bx, double by) {
+      double x = this.contentX();
+      double y = this.contentTop() + this.scroll.getScroll();
+      double cellW = (NewGuiModuleRow.WIDTH - 8.0) / 2.0;
+      double cellH = 34.0;
+      double gapX = 8.0;
+      double gapY = 8.0;
+
+      for (int i = 0; i < THEME_COUNT; i++) {
+         int col = i % 2;
+         int rowI = i / 2;
+         double cx = x + (double)col * (cellW + gapX);
+         double cy = y + (double)rowI * (cellH + gapY);
+         if (NewGuiRender.hover(cx, cy, cellW, cellH, bx, by)) {
+            this.newGui.getThemePreset().setValue(i);
+            return true;
+         }
+      }
+      return false;
    }
 
    private static void GL_SCISSOR(boolean enable) {
@@ -352,6 +564,12 @@ public class NewGuiScreen extends GuiScreen {
 
       boolean overPanel = NewGuiRender.hover(this.panelX, this.panelY, PANEL_W, PANEL_H, bx, by);
 
+      // the search box wins over the drag strip it sits in; clicking anywhere
+      // else (inside or outside the panel) defocuses it
+      if (this.searchBox.click(bx, by)) {
+         return;
+      }
+
       if (overPanel && NewGuiRender.hover(this.panelX, this.panelY, PANEL_W, 15.0, bx, by)) {
          this.dragging = true;
          this.dragOffsetX = this.panelX - bx;
@@ -360,14 +578,32 @@ public class NewGuiScreen extends GuiScreen {
       }
 
       if (overPanel) {
+         // sidebar: category switch or Theme entry
          if (this.sidebar.click(bx, by, mouseButton)) {
+            this.searchBox.setText("");
+            this.scroll.reset();
+            if (this.sidebar.isThemeSelected()) {
+               this.themeMode = true;
+            } else {
+               this.themeMode = false;
+               this.switchCategory(this.sidebar.getSelected());
+            }
             return;
          }
 
-         for (Object object : this.currentRows) {
-            NewGuiModuleRow row = (NewGuiModuleRow)object;
-            if (row.click(bx, by, mouseButton)) {
-               return;
+         // theme picker (unless the search box is showing results)
+         if (this.themeMode && !this.isSearching() && this.clickThemePicker(bx, by)) {
+            return;
+         }
+
+         // module rows: current category or search results
+         List rows = this.visibleRows();
+         if (rows != null) {
+            for (Object object : rows) {
+               NewGuiModuleRow row = (NewGuiModuleRow)object;
+               if (row.click(bx, by, mouseButton)) {
+                  return;
+               }
             }
          }
       } else {
@@ -395,14 +631,22 @@ public class NewGuiScreen extends GuiScreen {
          return;
       }
 
+      // the search box consumes typing while it is focused
+      if (this.searchBox.key(typedChar, keyCode)) {
+         return;
+      }
+
       if (keyCode == 1) {
          // Escape starts the close animation instead of vanishing instantly
          this.beginClosing();
          return;
       }
 
-      for (Object object : this.currentRows) {
-         ((NewGuiModuleRow)object).key(typedChar, keyCode);
+      List rows = this.visibleRows();
+      if (rows != null) {
+         for (Object object : rows) {
+            ((NewGuiModuleRow)object).key(typedChar, keyCode);
+         }
       }
    }
 

@@ -7,7 +7,7 @@ plugins {
 }
 
 group = 'net.augustus'
-version = 'b4.23.6'
+version = 'b4.23.7'
 
 def currentOs = OperatingSystem.current()
 def osClassifier = currentOs.isWindows() ? 'windows' : (currentOs.isMacOsX() ? 'osx' : 'linux')

@@ -1045,6 +1045,7 @@ render.clickgui.settingdescriptions::Show all available descriptions for setting
 render.newgui.size::Scale of the NewGUI panel (0.70 - 1.40);
 render.newgui.shadow::Draw a soft drop shadow behind the NewGUI panel (shader free, works on GL4ES);
 render.newgui.glow::Draw an accent colored glow behind the NewGUI panel (shader free, works on GL4ES);
+render.newgui.theme::Selected NewGUI color theme (-1 = follow the client color, 0-9 = the ten presets of the Theme category);
 render.attackeffects.use explosion normal::;
 render.attackeffects.explosion normal count ::;
 render.attackeffects.use explosion large::;

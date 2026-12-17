@@ -1069,6 +1069,7 @@ render.clickgui.settingdescriptions::;
 render.newgui.size::;
 render.newgui.shadow::;
 render.newgui.glow::;
+render.newgui.theme::;
 render.attackeffects.use explosion normal::;
 render.attackeffects.explosion normal count ::;
 render.attackeffects.use explosion large::;

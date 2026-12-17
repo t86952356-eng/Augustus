@@ -23,16 +23,15 @@ public final class NewGuiSidebar {
    private final List pills = new ArrayList();
    private double alpha;
    private long lastTime;
-   private double selectedAnim;
    private Categorys selected;
-   private long selectedStart;
-   private boolean selectedPrev;
+   private boolean themeSelected;
 
    public NewGuiSidebar() {
    }
 
    private static final class Pill {
       Categorys category;
+      boolean theme;
       double x;
       double y;
       double w;
@@ -99,38 +98,59 @@ public final class NewGuiSidebar {
          pill.animValue = pill.selected ? 255.0 * progress : 255.0 * (1.0 - progress);
 
          CustomFontUtil font = NewGuiFonts.font(16);
-         double labelW = (double)font.getStringWidth(pill.category.name());
+         String pillLabel = pill.theme ? "Theme" : pill.category.name();
+         double labelW = (double)font.getStringWidth(pillLabel);
          pill.w = labelW + 16.0;
 
          int pillAlpha = (int)Math.min(pill.animValue, this.alpha);
          if (pillAlpha > 0) {
-            java.awt.Color accent = new java.awt.Color(NewGuiContext.accent, true);
-            java.awt.Color pillColor = new java.awt.Color(
-               (int)(accent.getRed() * 0.75),
-               (int)(accent.getGreen() * 0.75),
-               (int)(accent.getBlue() * 0.75),
-               pillAlpha
-            );
-            RenderUtil.drawRoundedRect(
-               (float)pill.x,
-               (float)(pill.y - 5.5),
-               (float)(pill.x + pill.w),
-               (float)(pill.y - 5.5 + 15.0),
-               5.0F,
-               1,
-               pillColor.getRGB()
-            );
+            if (pill.selected && NewGuiContext.themeColor != NewGuiContext.accent) {
+               // active Theme preset: the selected pill fades from color A to B
+               NewGuiRender.gradientRect(
+                  (float)pill.x,
+                  (float)(pill.y - 5.5),
+                  (float)(pill.x + pill.w),
+                  (float)(pill.y - 5.5 + 15.0),
+                  NewGuiColors.withAlpha(NewGuiContext.accent, pillAlpha),
+                  NewGuiColors.withAlpha(NewGuiContext.themeColor, pillAlpha),
+                  true
+               );
+            } else {
+               java.awt.Color accent = new java.awt.Color(NewGuiContext.accent, true);
+               java.awt.Color pillColor = new java.awt.Color(
+                  (int)(accent.getRed() * 0.75),
+                  (int)(accent.getGreen() * 0.75),
+                  (int)(accent.getBlue() * 0.75),
+                  pillAlpha
+               );
+               RenderUtil.drawRoundedRect(
+                  (float)pill.x,
+                  (float)(pill.y - 5.5),
+                  (float)(pill.x + pill.w),
+                  (float)(pill.y - 5.5 + 15.0),
+                  5.0F,
+                  1,
+                  pillColor.getRGB()
+               );
+            }
          }
 
          int labelAlpha = (int)Math.min(pill.selected ? 255.0 : 200.0, (double)bgAlpha);
          double labelX = pill.x + pill.animValue / 80.0 + 3.0;
          double labelY = pill.y - 5.5 + 7.5 - (double)font.getFontHeight() / 2.0;
-         font.drawString(pill.category.name(), labelX, labelY, NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), labelAlpha));
+         font.drawString(pillLabel, labelX, labelY, NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), labelAlpha));
       }
    }
 
    private void buildPills() {
-      if (this.pills.size() == Categorys.values().length) {
+      int expected = 0;
+      for (Categorys category : Categorys.values()) {
+         if (!category.hidden) {
+            expected++;
+         }
+      }
+      expected++; // the Theme entry at the end
+      if (this.pills.size() == expected) {
          return;
       }
       this.pills.clear();
@@ -140,9 +160,13 @@ public final class NewGuiSidebar {
          }
          Pill pill = new Pill();
          pill.category = category;
-         pill.selected = category == this.selected;
+         pill.selected = category == this.selected && !this.themeSelected;
          this.pills.add(pill);
       }
+      Pill themePill = new Pill();
+      themePill.theme = true;
+      themePill.selected = this.themeSelected;
+      this.pills.add(themePill);
    }
 
    public boolean click(double mouseX, double mouseY, int button) {
@@ -154,7 +178,11 @@ public final class NewGuiSidebar {
       for (Object object : this.pills) {
          Pill pill = (Pill)object;
          if (NewGuiRender.hover(pill.x - 4.0, pill.y - 5.0, pill.w + 8.0, 22.0, mouseX, mouseY)) {
-            this.setSelected(pill.category);
+            if (pill.theme) {
+               this.setThemeSelected();
+            } else {
+               this.setSelected(pill.category);
+            }
             return true;
          }
       }
@@ -163,10 +191,25 @@ public final class NewGuiSidebar {
 
    public void setSelected(Categorys category) {
       this.selected = category;
+      this.themeSelected = false;
       this.buildPills();
       for (Object object : this.pills) {
-         ((Pill)object).selected = ((Pill)object).category == category;
+         Pill pill = (Pill)object;
+         pill.selected = !pill.theme && pill.category == category;
       }
+   }
+
+   public void setThemeSelected() {
+      this.themeSelected = true;
+      this.selected = null;
+      this.buildPills();
+      for (Object object : this.pills) {
+         ((Pill)object).selected = ((Pill)object).theme;
+      }
+   }
+
+   public boolean isThemeSelected() {
+      return this.themeSelected;
    }
 
    public Categorys getSelected() {

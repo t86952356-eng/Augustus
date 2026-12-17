@@ -116,6 +116,8 @@ render:
         on GL4ES)
       glow: Draw an accent colored glow behind the NewGUI panel (shader free, works
         on GL4ES)
+      theme: Selected NewGUI color theme (-1 = follow the client color, 0-9 = the
+        ten presets of the Theme category)
   attackeffects:
     description: Renders visual effects to indicate attacks or damage inflicted on
       entities

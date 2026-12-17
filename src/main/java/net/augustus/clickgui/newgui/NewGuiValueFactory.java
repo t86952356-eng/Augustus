@@ -25,7 +25,11 @@ public final class NewGuiValueFactory {
    }
 
    public static NewGuiValue create(Setting setting) {
-      if (setting == null || !setting.isVisible()) {
+      // NOTE: no isVisible() gate here — components are built once per module
+      // row while visibility of conditional settings (mode value groups, ...)
+      // changes over time. Every renderer checks isVisible() again at draw
+      // time, so hiding happens live without rebuilding the row.
+      if (setting == null) {
          return null;
       }
 

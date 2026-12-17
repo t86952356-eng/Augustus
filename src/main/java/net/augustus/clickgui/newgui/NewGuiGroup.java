@@ -39,9 +39,8 @@ public final class NewGuiGroup extends NewGuiValue {
             continue;
          }
          Setting child = (Setting)object;
-         if (!child.isVisible()) {
-            continue;
-         }
+         // children are built unconditionally; draw() re-checks isVisible()
+         // so mode value groups appear/disappear with the selected mode
          NewGuiValue component = NewGuiValueFactory.create(child);
          if (component != null) {
             this.children.add(component);
@@ -63,7 +62,9 @@ public final class NewGuiGroup extends NewGuiValue {
 
       String label = this.settingGroup.getDisplayName() + ":";
       CustomFontUtil font = NewGuiFonts.font(16);
-      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), Math.min(alpha, 220)));
+      // group headers use the accent color so sub-settings (e.g. the settings
+      // of the selected mode) are visually distinguished from plain rows
+      font.drawString(label, x, y, NewGuiColors.withAlpha(NewGuiContext.accent, Math.min(alpha, 230)));
 
       double childY = y + 15.0;
       if (this.showChildren()) {

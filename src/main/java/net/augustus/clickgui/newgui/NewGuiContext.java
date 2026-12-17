@@ -18,6 +18,8 @@ public final class NewGuiContext {
    public static double contentRight;
    /** Global opacity of the screen (0-255), driven by the open/close animation. */
    public static int opacity = 255;
+   /** Secondary theme color (falls back to accent when no theme is applied). */
+   public static int themeColor;
    /** True while the module settings area is being animated/clipped. */
    public static boolean inputEnabled = true;
 

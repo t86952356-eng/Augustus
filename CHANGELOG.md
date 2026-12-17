@@ -1,5 +1,32 @@
 # OpenAugustus — Release Changelog (Android / FCL / GL4ES)
 
+## b4.23.7 — NewGUI fixes (scroll, categories, mode settings) + search + Theme
+
+- **Scroll fixed**: the NewGUI lists now read the mouse wheel from the client's
+  MouseWheelTracker — the game loop consumes `Mouse.getDWheel()` every frame
+  before any screen draws, which is why the list would not move. Module lists
+  and search results scroll smoothly again, and the indicator only appears when
+  the content actually overflows.
+- **Category switching fixed**: clicking a category in the sidebar now really
+  switches the module list (before, only the highlight moved and the list stayed
+  on the first category).
+- **Settings of the selected mode now show up**: NewGUI refreshes the settings
+  visibility cache every frame (same as the classic GUI), so the settings of the
+  active mode (for example AutoEagle's Eagle / MoonWalk / Unlegit options)
+  appear directly under the Mode row. Group headers are drawn in the accent
+  color and their children indented, so mode sub-settings are easy to tell apart
+  from the module's main settings.
+- **New — search**: a search box sits at the top of the content area; typing
+  filters modules by name across all categories. Clicking a category clears the
+  search.
+- **New — Theme category**: a "Theme" entry at the end of the sidebar opens a
+  picker with ten two-color fade presets (Sunset, Ocean, Forest, Lava, Candy,
+  Aurora, Mono, Gold, Cyber, Rose) that recolor the whole NewGUI (accent,
+  toggles, sliders, selected pill gradient and glow). The choice is saved in
+  the config; by default the NewGUI follows the client color as before.
+
+---
+
 ## b4.23.6 — NewGUI: a new Rise style ClickGUI module
 
 - **New module "NewGUI" in the Render category**: a second ClickGUI whose look
