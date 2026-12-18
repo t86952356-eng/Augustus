@@ -417,3 +417,81 @@ Three bugs reported by the user after testing b4.23.6, plus two new features:
   the wheel; use `Augustus.getInstance().getMouseWheelTracker().lastDelta`.
 - **Device verification**: pending user test on FCL/GL4ES per Section 2 rule 7 —
   if no problem is reported, this task is considered fully successful.
+
+### Task 4 — b4.23.8: Rise ports (Speed + Velocity modes) + NewGUI fixes (colors, multi-mode, search, themes) — DONE
+
+*(task complete: source changes + cloud test build + release published; device
+verification pending per Section 2 rule 7)*
+
+Feedback from testing b4.23.7 plus the standing Rise-extraction task:
+
+- **Rise ports — Speed (5 modes)** under `modules/modes/speed/`, logic kept
+  identical to Rise and mapped onto this project's events/settings, with the
+  shared helper `utils/RisePortUtil.java` (air ticks, setback ticks, strafe,
+  allowed distance, block/collision queries, direction math):
+  - **Watchdog** — full port; `WatchdogType` setting selects Strafe / Low
+    Strafe / NCP Strafe (the three Rise strafe functions with their ladder
+    takeoffs, damage-boost conditions, glide/friction tails) plus 8 toggle
+    settings (AirStrafe, AlwaysGlideStrafe, FrictionOverride,
+    FrictionFullDisabler, DamageBoost, DamageStrafe, UHCMode, AlternateMotion).
+  - **Watchdog 6 Tick** — timer freeze/restore variant (motion zeroed after the
+    tick-24 boosted strafe, restored at the next motion event, potion branches
+    verbatim).
+  - **Polar** — sneak timer boost (`MatrixTimerBoostOnSneak`), on-ice
+    multipliers, complete air/ground strafe logic.
+  - **Grim** — turn-collision strafing with `GrimBoundingBoxSize`,
+    `GrimInPlayerSpeed`, `GrimMoveFlyingIncrease`, `GrimFastFall`; elytra start
+    sends a Via PLAYER_COMMAND (1.9+ only, try/catch wrapped).
+  - **Matrix** (existing mode) realigned with Rise's MatrixSpeed; names kept
+    unique per scope decision.
+- **Rise ports — Velocity (3 modes)** under `modules/modes/velocity/`
+  (registered in `Velocity.java` factory list):
+  - **Matrix** — self S12 cancel while airborne + hurt-window strafe
+    corrections (no Flight module here → that gate noted in the header).
+  - **Grim Reduce** — blink hold of S12/S32/S14 with release on ground /
+    setback < 3 / air ticks > 25, compute block in `onPreUpdate(EventUpdate)`
+    and release block in `onPreUpdate()` (EventUpdate calls both — kept split
+    on purpose), replay through vanilla handlers, move-input aim assist.
+  - **Watchdog** — stack-cancel of the first airborne velocity + ping-spoof
+    hold of velocity/transactions with release on ground/jump/air-time,
+    always-cancel-vertical offset-ground handling, optional backtrack holding
+    entity-move packets for the nearest target (all Rise release conditions;
+    Render3D box and blink/bed-breaker hooks dropped — absent here).
+- **NewGUI fixes (device feedback)**:
+  - **Multi-mode toggle fixed**: `NewGuiMulti.click` now writes
+    `MultiModeSetting.getEnabledStates()`, pushes the state into the sub mode
+    only while the owner module is toggled, and calls
+    `notifyValueChanged()`/`notifyUserChanged()` — the exact path of the
+    classic `MultiModeSetting.mouseClicked` (before, only
+    `subMode.setEnabled` was flipped, so every dot stayed selected).
+  - **Color hierarchy**: ModeSetting rows (the primary options) render with
+    font 20 and `NewGuiContext.themeColor`; every other setting label uses the
+    uniform `TRINARY_TEXT` gray.
+  - **Search bar separation**: rows/theme picker are scissored to start below
+    the search underline; the search box is drawn afterwards on top — module
+    lists can no longer scroll behind/through it.
+  - **Themes redesigned + animated**: all ten A/B palettes reworked; accent and
+    theme color now lerp per frame (exponential smoothing, ~9/s) toward the
+    selected palette instead of snapping.
+- **Version**: displayed client version bumped `b4.23.3` → `b4.23.8` in
+  `Augustus.java` (it had been stale since b4.23.3; display-only usages);
+  `build.gradle` → `b4.23.8`; CHANGELOG.md has the b4.23.8 section.
+- **Cloud build results**:
+  - first test run `50234593062` (`8bf3214`): **failed** with the only real
+    error `NetworkManager.getChannel()` (our NetworkManager exposes the public
+    field `channel` instead) — fixed in `7885a43`.
+  - test run `50235747541` (`7885a43`): success; artifact audit confirmed all
+    9 new classes + NewGUI classes in the jar.
+  - release run `50236410455` (tag `b4.23.8-android` at `0e81750`): success →
+    Release `OpenAugustus b4.23.8 — Rise Speed/Velocity modes + NewGUI colors,
+    multi-mode, search, themes` with `OpenAugustus.jar` 66.79 MB,
+    `OpenAugustus.json`, `CHANGELOG.md`,
+    `OpenAugustus-source-b4.23.8-android.zip` 163.64 MB.
+- **Reusable lessons**: local javac without the dependency jars drowns real
+  missing-method errors in classpath noise — the cloud build is the only real
+  gate; module enabled checks are `Module.isToggled()` (modes use
+  `isEnabled()`); `CancellableEvent` has no no-arg `setCancelled()` (use
+  `cancel()`); this project's `net.minecraft.network.Packet` is raw (no
+  generics); `EventUpdate` dispatches both `onPreUpdate` overloads.
+- **Device verification**: pending user test on FCL/GL4ES per Section 2 rule 7 —
+  if no problem is reported, this task is considered fully successful.
