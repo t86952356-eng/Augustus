@@ -32,7 +32,7 @@ public final class NewGuiGeneric extends NewGuiValue {
       }
 
       CustomFontUtil font = NewGuiFonts.font(16);
-      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), Math.min(alpha, 220)));
+      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TRINARY_TEXT.getRgb(), Math.min(alpha, 220)));
    }
 
    @Override

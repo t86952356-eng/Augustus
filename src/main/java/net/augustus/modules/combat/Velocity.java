@@ -13,6 +13,9 @@ import net.augustus.settings.options.VelocityLagTimingOption;
 import net.augustus.modules.modes.velocity.PushGroundVelocityMode;
 import net.augustus.modules.modes.velocity.KarhuVelocityMode;
 import net.augustus.modules.modes.velocity.FenceVelocityMode;
+import net.augustus.modules.modes.velocity.MatrixVelocityMode;
+import net.augustus.modules.modes.velocity.GrimReduceVelocityMode;
+import net.augustus.modules.modes.velocity.WatchdogVelocityMode;
 import net.augustus.modules.modes.velocity.PushVelocityMode;
 import net.augustus.modules.modes.velocity.PolarBlockVelocityMode;
 import net.augustus.modules.modes.velocity.ReverseVelocityMode;
@@ -88,7 +91,10 @@ public class Velocity extends Module implements MoveInputListener, PacketListene
          Grim117VelocityMode.factory(),
          HypixelTestVelocityMode.factory(),
          PolarBlockVelocityMode.factory(),
-         FenceVelocityMode.factory()
+         FenceVelocityMode.factory(),
+         MatrixVelocityMode.factory(),
+         GrimReduceVelocityMode.factory(),
+         WatchdogVelocityMode.factory()
       };
       this.mode = new MultiModeSetting(this, "Mode", biFunctions);
       this.notWhileSPressed = (BooleanValue)(new BooleanValue(this, "NotWhileSPressed", false)).markVisualOnly();

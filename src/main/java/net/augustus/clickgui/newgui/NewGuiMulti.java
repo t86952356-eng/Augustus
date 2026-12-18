@@ -30,7 +30,7 @@ public final class NewGuiMulti extends NewGuiValue {
 
       CustomFontUtil font = NewGuiFonts.font(16);
       String label = this.setting.getDisplayName() + ":";
-      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), Math.min(alpha, 220)));
+      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TRINARY_TEXT.getRgb(), Math.min(alpha, 220)));
 
       List subModes = this.multiModeSetting.getSubModes();
       boolean[] states = this.multiModeSetting.getEnabledStates();
@@ -41,7 +41,7 @@ public final class NewGuiMulti extends NewGuiValue {
          double dotCenterX = x + 10.0 + font.getStringWidth(subMode.getName()) + 8.0;
          double dotCenterY = rowY + 2.5;
 
-         font.drawString(subMode.getName(), x + 10.0, rowY, NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), Math.min(alpha, 220)));
+         font.drawString(subMode.getName(), x + 10.0, rowY, NewGuiColors.rgbWithAlpha(NewGuiColors.TRINARY_TEXT.getRgb(), Math.min(alpha, 220)));
 
          RenderUtil.drawRoundedRect(
             (float)(dotCenterX - 2.5),
@@ -81,13 +81,25 @@ public final class NewGuiMulti extends NewGuiValue {
       }
 
       List subModes = this.multiModeSetting.getSubModes();
+      boolean[] states = this.multiModeSetting.getEnabledStates();
       double rowY = this.y + 14.0;
       CustomFontUtil font = NewGuiFonts.font(16);
       for (int i = 0; i < subModes.size(); i++) {
          AbstractSubMode subMode = (AbstractSubMode)subModes.get(i);
          double rowWidth = 10.0 + font.getStringWidth(subMode.getName()) + 16.0;
          if (NewGuiRender.hover(this.x + 10.0, rowY - 3.5, rowWidth, 14.0, mouseX, mouseY)) {
-            subMode.setEnabled(!subMode.isEnabled());
+            // Same path as MultiModeSetting.mouseClicked: flip the enabled
+            // state array (which the dots render from), push the state into
+            // the sub mode only while the owning module is toggled, and fire
+            // the value-change notifications so config/UI stay in sync.
+            boolean flag = !states[i];
+            states[i] = flag;
+            net.augustus.modules.Module owner = this.multiModeSetting.getParentModule();
+            if (owner != null && owner.isToggled()) {
+               subMode.setEnabled(flag);
+            }
+            this.multiModeSetting.notifyValueChanged();
+            this.multiModeSetting.notifyUserChanged();
             return true;
          }
          rowY += 14.0;

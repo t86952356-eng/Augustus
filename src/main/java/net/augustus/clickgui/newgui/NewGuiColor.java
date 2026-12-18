@@ -84,7 +84,7 @@ public final class NewGuiColor extends NewGuiValue {
 
       String label = this.setting.getDisplayName();
       CustomFontUtil font = NewGuiFonts.font(16);
-      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), Math.min(alpha, 220)));
+      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TRINARY_TEXT.getRgb(), Math.min(alpha, 220)));
       double f = font.getStringWidth(label) + 4.0;
 
       Color color = this.currentColor();

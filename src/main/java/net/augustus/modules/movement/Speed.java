@@ -36,6 +36,11 @@ import net.augustus.modules.modes.speed.TimeManipulationSpeedMode;
 import net.augustus.modules.modes.speed.VulcanOnGroundSpeedMode;
 import net.augustus.utils.file.ClientPaths;
 import net.augustus.settings.Setting;
+import net.augustus.settings.SettingGroup;
+import net.augustus.modules.modes.speed.PolarSpeedMode;
+import net.augustus.modules.modes.speed.GrimSpeedMode;
+import net.augustus.modules.modes.speed.Watchdog6TickSpeedMode;
+import net.augustus.modules.modes.speed.WatchdogSpeedMode;
 import net.augustus.events.EventPacketDelay;
 import net.augustus.utils.MoveUtil;
 import net.augustus.events.listeners.MoveListener;
@@ -102,6 +107,21 @@ public class Speed
    public final BooleanValue correctMovement;
    public final BooleanValue notWhileInCobweb;
    public final BooleanValue notWhileInWater;
+   public final DoubleValue matrixTimerBoostOnSneak;
+   public final DoubleValue grimBoundingBoxSize;
+   public final DoubleValue grimInPlayerSpeed;
+   public final DoubleValue grimMoveFlyingIncrease;
+   public final BooleanValue grimFastFall;
+   private final SettingGroup watchdogGroup;
+   public final StringValue watchdogType;
+   public final BooleanValue watchdogAirStrafe;
+   public final BooleanValue watchdogAlwaysGlideStrafe;
+   public final BooleanValue watchdogFrictionOverride;
+   public final BooleanValue watchdogFrictionFullDisabler;
+   public final BooleanValue watchdogDamageBoost;
+   public final BooleanValue watchdogDamageStrafe;
+   public final BooleanValue watchdogUHCMode;
+   public final BooleanValue watchdogAlternateMotion;
    private final HashMap modesByName;
    private final HashMap builtinModes;
    private final String customModesDir;
@@ -141,6 +161,21 @@ public class Speed
       this.correctMovement = new BooleanValue(this, "CorrectMovement", true);
       this.notWhileInCobweb = new BooleanValue(this, "NotWhileInCobweb", true);
       this.notWhileInWater = new BooleanValue(this, "NotWhileInWater", true);
+      this.matrixTimerBoostOnSneak = new DoubleValue(this, "MatrixTimerBoostOnSneak", 30.0, 1.0, 100.0, 1).visibleWhen(() -> this.mode.getSelectedValue().equals("Matrix"));
+      this.grimBoundingBoxSize = new DoubleValue(this, "GrimBoundingBoxSize", 0.4, 0.0, 1.0, 1).visibleWhen(() -> this.mode.getSelectedValue().equals("Grim"));
+      this.grimInPlayerSpeed = new DoubleValue(this, "GrimInPlayerSpeed", 0.08, 0.0, 0.08, 2).visibleWhen(() -> this.mode.getSelectedValue().equals("Grim"));
+      this.grimMoveFlyingIncrease = new DoubleValue(this, "GrimMoveFlyingIncrease", 1.0E-4, 0.0, 0.001, 5).visibleWhen(() -> this.mode.getSelectedValue().equals("Grim"));
+      this.grimFastFall = (BooleanValue)new BooleanValue(this, "GrimFastFall", true).withVisibility(() -> this.mode.getSelectedValue().equals("Grim"));
+      this.watchdogGroup = new SettingGroup(this, "Watchdog", true).visibleWhen(() -> this.mode.getSelectedValue().equals("Watchdog"));
+      this.watchdogType = new StringValue(this, "WatchdogType", "Low Strafe", new String[]{"Strafe", "Low Strafe", "NCP Strafe"}, this.watchdogGroup);
+      this.watchdogAirStrafe = new BooleanValue(this, "WatchdogAirStrafe", true, this.watchdogGroup);
+      this.watchdogAlwaysGlideStrafe = new BooleanValue(this, "WatchdogAlwaysGlideStrafe", true, this.watchdogGroup);
+      this.watchdogFrictionOverride = new BooleanValue(this, "WatchdogFrictionOverride", true, this.watchdogGroup);
+      this.watchdogFrictionFullDisabler = new BooleanValue(this, "WatchdogFrictionFullDisabler", true, this.watchdogGroup);
+      this.watchdogDamageBoost = new BooleanValue(this, "WatchdogDamageBoost", false, this.watchdogGroup);
+      this.watchdogDamageStrafe = new BooleanValue(this, "WatchdogDamageStrafe", false, this.watchdogGroup);
+      this.watchdogUHCMode = new BooleanValue(this, "WatchdogUHCMode", false, this.watchdogGroup);
+      this.watchdogAlternateMotion = new BooleanValue(this, "WatchdogAlternateMotion", false, this.watchdogGroup);
       this.modesByName = new HashMap();
       this.customModesDir = ClientPaths.CLIENT_DIR + File.separator + "motionmodifier" + File.separator + "speed";
       this.suppressedByEnvironment = new AtomicBoolean(false);
@@ -150,6 +185,10 @@ public class Speed
       this.registerMode(new OldMineplexSpeedMode("OldMineplex", this));
       this.registerMode(new OldMatrixSpeedMode("OldMatrix", this));
       this.registerMode(new MatrixSpeedMode("Matrix", this));
+      this.registerMode(new WatchdogSpeedMode("Watchdog", this));
+      this.registerMode(new Watchdog6TickSpeedMode("Watchdog 6 Tick", this));
+      this.registerMode(new PolarSpeedMode("Polar", this));
+      this.registerMode(new GrimSpeedMode("Grim", this));
       this.registerMode(new OldMinemoraSpeedMode("OldMinemora", this));
       this.registerMode(new OldNCPSpeedMode("OldNCP", this));
       this.registerMode(new CubeCraftSpeedMode("CubeCraft", this));
@@ -394,7 +433,7 @@ public class Speed
       this.modesByName.put(speedMode.getName(), speedMode);
    }
 
-   private SpeedMode getActiveMode() {
+   public SpeedMode getActiveMode() {
       return (SpeedMode)(this.modesByName.getOrDefault(this.mode.getSelectedValue(), this.vOnGroundSpeedMode));
    }
 

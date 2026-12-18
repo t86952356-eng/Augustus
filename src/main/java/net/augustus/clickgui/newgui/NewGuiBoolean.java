@@ -27,7 +27,7 @@ public final class NewGuiBoolean extends NewGuiValue {
 
       String label = this.setting.getDisplayName();
       net.augustus.font.CustomFontUtil font = NewGuiFonts.font(16);
-      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), alpha));
+      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TRINARY_TEXT.getRgb(), alpha));
 
       double dotCenterX = x + font.getStringWidth(label) + 3.0 + 5.0;
       double dotCenterY = y + 2.5;

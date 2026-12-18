@@ -1,5 +1,54 @@
 # OpenAugustus — Release Changelog (Android / FCL / GL4ES)
 
+## b4.23.8 — Rise ports (Speed + Velocity modes) + NewGUI fixes (colors, multi-mode, search, themes)
+
+- **Speed — five modes ported from the Rise client** (identical logic, mapped
+  onto this project's events and settings):
+  - **Watchdog** — full port with three strafe subtypes (Strafe / Low Strafe /
+    NCP Strafe via the new *WatchdogType* setting): ladder-glide takeoffs,
+    damage-boost/damage-strafe handling, UHC mode, friction override + full
+    disabler and the applied-glide-boost ladder; eight toggle settings
+    (AirStrafe, AlwaysGlideStrafe, FrictionOverride, FrictionFullDisabler,
+    DamageBoost, DamageStrafe, UHCMode, AlternateMotion).
+  - **Watchdog 6 Tick** — the timer-based Watchdog variant (motion is frozen
+    around the boosted tick and restored afterwards, potion branches kept as in
+    Rise).
+  - **Polar** — sneak timer boost (*MatrixTimerBoostOnSneak*), on-ice
+    multipliers and the complete air/ground strafe logic.
+  - **Grim** — tight turn-collision strafing with its own *BoundingBoxSize*,
+    *InPlayerSpeed*, *MoveFlyingIncrease* and *FastFall* settings; elytra take
+    off sends a Via PLAYER_COMMAND packet on 1.9+.
+  - **Matrix** (existing mode) — logic realigned with Rise's MatrixSpeed and
+    given the shared *MatrixTimerBoostOnSneak* timer setting.
+- **Velocity — three modes ported from the Rise client**:
+  - **Matrix** — velocity cancelled while airborne, with the hurt-time window
+    strafe corrections (self S12 only).
+  - **Grim Reduce** — blink-style delay: holds outgoing velocity, transaction
+    and entity-move packets for *ReduceTicks* while the gates hold (teleport
+    disable ticks, air-time, ground release, target range, speed checks) and
+    replays them through the vanilla handlers; optional attack restart and
+    movement-aim assist while the victim is inside *Range*.
+  - **Watchdog** — stack-cancels the first airborne velocity with ping-spoof
+    release (velocity + transactions are held while airborne and released on
+    ground/jump/air-time), the always-cancel-vertical offset-ground handling,
+    and an optional backtrack that holds entity-move packets for the nearest
+    target with all of Rise's release conditions.
+- **NewGUI fixes (from device testing of b4.23.7)**:
+  - **Multi-mode toggle fixed**: rows of multi-select settings (for example
+    Velocity's mode list) now toggle individually and show the correct state —
+    the renderer drives the setting's enabled-state array exactly like the
+    classic GUI instead of only flipping the sub mode.
+  - **Color hierarchy**: ModeSetting rows (the options that reveal the most
+    settings) draw with a larger font (20) and the active theme color; every
+    other setting label uses one uniform gray.
+  - **Search bar separation**: the module list is clipped below the search
+    bar, so rows can never scroll behind or through it.
+  - **Themes redesigned + animated**: all ten palettes were reworked, and
+    switching presets now fades smoothly (per-frame color lerp) instead of
+    snapping.
+
+---
+
 ## b4.23.7 — NewGUI fixes (scroll, categories, mode settings) + search + Theme
 
 - **Scroll fixed**: the NewGUI lists now read the mouse wheel from the client's

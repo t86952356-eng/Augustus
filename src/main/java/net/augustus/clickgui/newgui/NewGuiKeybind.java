@@ -32,7 +32,7 @@ public final class NewGuiKeybind extends NewGuiValue {
 
       CustomFontUtil font = NewGuiFonts.font(16);
       int textAlpha = Math.min(alpha, 220);
-      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), textAlpha));
+      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TRINARY_TEXT.getRgb(), textAlpha));
       font.drawString(
          value,
          x + font.getStringWidth(label) + 2.0,

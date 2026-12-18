@@ -90,7 +90,7 @@ public final class NewGuiRange extends NewGuiValue {
 
       String label = this.setting.getDisplayName();
       CustomFontUtil font = NewGuiFonts.font(16);
-      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), alpha));
+      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TRINARY_TEXT.getRgb(), alpha));
 
       double f = font.getStringWidth(label) + 7.0;
       this.trackX = x + f;

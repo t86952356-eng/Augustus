@@ -51,12 +51,12 @@ public class NewGuiScreen extends GuiScreen {
       "Aurora", "Mono", "Gold", "Cyber", "Rose"
    };
    private static final int[] THEME_A = {
-      0xFFFF7A59, 0xFF4FC3F7, 0xFF66BB6A, 0xFFFF6D00, 0xFFF48FB1,
-      0xFF4DD0E1, 0xFFE0E0E0, 0xFFFFD54F, 0xFF00E5FF, 0xFFFF8A80
+      0xFFFF8A5C, 0xFF56C8FF, 0xFF66D98A, 0xFFFF7A45, 0xFFFF8FC3,
+      0xFF64FFDA, 0xFFECEFF1, 0xFFFFC94D, 0xFF36E2FF, 0xFFFF7AA2
    };
    private static final int[] THEME_B = {
-      0xFFFF4D8D, 0xFF2962FF, 0xFF00BFA5, 0xFFD50000, 0xFFCE93D8,
-      0xFF7C4DFF, 0xFF9E9E9E, 0xFFFF8F00, 0xFFD500F9, 0xFFC51162
+      0xFFFF4D6D, 0xFF3D5AFE, 0xFF00A884, 0xFFE53935, 0xFFB388FF,
+      0xFF7C4DFF, 0xFF90A4AE, 0xFFFF9100, 0xFFB44BFF, 0xFFE91E63
    };
 
    private final NewGUI newGui;
@@ -75,6 +75,17 @@ public class NewGuiScreen extends GuiScreen {
    private final NewGuiScroll scroll = new NewGuiScroll();
    private final NewGuiTextBox searchBox = new NewGuiTextBox("Search modules...", 275.0F);
    private boolean themeMode;
+
+   // Animated theme fade: the accent/theme colors lerp toward the selected
+   // palette instead of snapping (user feedback: switching must be smooth).
+   private boolean themeFadeInit;
+   private long themeFadeMs;
+   private float fadeAR;
+   private float fadeAG;
+   private float fadeAB;
+   private float fadeBR;
+   private float fadeBG;
+   private float fadeBB;
 
    private final List allRows = new ArrayList();
    private List currentRows = new ArrayList();
@@ -308,11 +319,34 @@ public class NewGuiScreen extends GuiScreen {
       NewGuiContext.inputEnabled = !this.closing;
       NewGuiContext.opacity = Math.max(0, Math.min(255, opacity));
 
-      // accent: selected Theme preset overrides the client color
+      // accent: selected Theme preset overrides the client color; colors are
+      // smoothed per frame so a preset switch fades in instead of snapping
       int themeIdx = this.currentThemeIndex();
       boolean hasTheme = themeIdx >= 0 && themeIdx < THEME_COUNT;
-      NewGuiContext.accent = hasTheme ? THEME_A[themeIdx] : net.augustus.Augustus.getInstance().getClientColor();
-      NewGuiContext.themeColor = hasTheme ? THEME_B[themeIdx] : NewGuiContext.accent;
+      int targetA = hasTheme ? THEME_A[themeIdx] : net.augustus.Augustus.getInstance().getClientColor();
+      int targetB = hasTheme ? THEME_B[themeIdx] : targetA;
+      long nowMs = System.currentTimeMillis();
+      if (!this.themeFadeInit) {
+         this.fadeAR = (float)((targetA >> 16) & 0xFF);
+         this.fadeAG = (float)((targetA >> 8) & 0xFF);
+         this.fadeAB = (float)(targetA & 0xFF);
+         this.fadeBR = (float)((targetB >> 16) & 0xFF);
+         this.fadeBG = (float)((targetB >> 8) & 0xFF);
+         this.fadeBB = (float)(targetB & 0xFF);
+         this.themeFadeInit = true;
+         this.themeFadeMs = nowMs;
+      }
+      float dt = (float)Math.min(0.05, Math.max(0.0, (double)(nowMs - this.themeFadeMs) / 1000.0));
+      this.themeFadeMs = nowMs;
+      float fadeK = (float)(1.0 - Math.exp(-(double)dt * 9.0));
+      this.fadeAR = this.fadeAR + ((float)((targetA >> 16) & 0xFF) - this.fadeAR) * fadeK;
+      this.fadeAG = this.fadeAG + ((float)((targetA >> 8) & 0xFF) - this.fadeAG) * fadeK;
+      this.fadeAB = this.fadeAB + ((float)(targetA & 0xFF) - this.fadeAB) * fadeK;
+      this.fadeBR = this.fadeBR + ((float)((targetB >> 16) & 0xFF) - this.fadeBR) * fadeK;
+      this.fadeBG = this.fadeBG + ((float)((targetB >> 8) & 0xFF) - this.fadeBG) * fadeK;
+      this.fadeBB = this.fadeBB + ((float)(targetB & 0xFF) - this.fadeBB) * fadeK;
+      NewGuiContext.accent = 0xFF000000 | ((int)this.fadeAR << 16) | ((int)this.fadeAG << 8) | (int)this.fadeAB;
+      NewGuiContext.themeColor = 0xFF000000 | ((int)this.fadeBR << 16) | ((int)this.fadeBG << 8) | (int)this.fadeBB;
 
       this.scroll.update();
 
@@ -352,12 +386,18 @@ public class NewGuiScreen extends GuiScreen {
       RenderUtil.scissorRect((float)scX, (float)scY, (float)scX2, (float)scY2);
 
       // ---- content (search results > theme picker > category crossfade) ----
+      // Clipped below the search bar: rows scroll in a dedicated region and
+      // can never render behind or through the search box (user feedback).
       List rowsToDraw = this.visibleRows();
+      double clipTop = (this.panelY + SEARCH_DY + 21.0) * s + ty + 1.0;
+      RenderUtil.scissorRect((float)scX, (float)clipTop, (float)scX2, (float)scY2);
       this.drawRows(rowsToDraw, bx, by, opacity);
-      this.drawSearchBox(opacity);
       if (this.themeMode && !this.isSearching()) {
          this.drawThemePicker(this.contentX(), this.contentTop() + this.scroll.getScroll(), opacity);
       }
+      // restore the full panel clip, then the search box stays on top
+      RenderUtil.scissorRect((float)scX, (float)scY, (float)scX2, (float)scY2);
+      this.drawSearchBox(opacity);
 
       // ---- flash overlay covering the switch ----
       long switchElapsed = System.currentTimeMillis() - this.switchTimer;

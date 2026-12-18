@@ -1,6 +1,7 @@
 package net.augustus.clickgui.newgui;
 
 import net.augustus.font.CustomFontUtil;
+import net.augustus.settings.ModeSetting;
 import net.augustus.settings.StringValue;
 
 /**
@@ -8,6 +9,11 @@ import net.augustus.settings.StringValue;
  * ModeValueComponent / ListValueComponent rendering. Left click selects the
  * next option, right click the previous one. Used for both ModeSetting and
  * plain StringValue (which is a combo box in this project).
+ *
+ * Hierarchy (user feedback): ModeSetting rows are the "primary" options (the
+ * ones that reveal the most settings), so they render with a larger font
+ * (20) and the active theme color. Plain StringValues and every other
+ * sub-setting render in the uniform gray.
  */
 public final class NewGuiMode extends NewGuiValue {
 
@@ -25,21 +31,22 @@ public final class NewGuiMode extends NewGuiValue {
       this.alpha = alpha;
       this.frameDelta();
 
+      boolean primary = this.setting instanceof ModeSetting;
+      this.height = primary ? 20.0 : 14.0;
+
       String label = this.setting.getDisplayName() + ":";
       String value = this.stringValue.getSelectedValue();
       if (value == null) {
          value = "";
       }
 
-      CustomFontUtil font = NewGuiFonts.font(16);
+      CustomFontUtil font = NewGuiFonts.font(primary ? 20 : 16);
       int textAlpha = Math.min(alpha, 220);
-      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), textAlpha));
-      font.drawString(
-         value,
-         x + font.getStringWidth(label) + 2.0,
-         y,
-         NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), textAlpha)
-      );
+      int color = primary
+         ? NewGuiColors.withAlpha(NewGuiContext.themeColor, textAlpha)
+         : NewGuiColors.rgbWithAlpha(NewGuiColors.TRINARY_TEXT.getRgb(), textAlpha);
+      font.drawString(label, x, y, color);
+      font.drawString(value, x + font.getStringWidth(label) + 2.0, y, color);
    }
 
    @Override

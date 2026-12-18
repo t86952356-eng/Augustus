@@ -30,7 +30,7 @@ public final class NewGuiTextInput extends NewGuiValue {
 
       String label = this.setting.getDisplayName();
       CustomFontUtil font = NewGuiFonts.font(16);
-      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TEXT.getRgb(), Math.min(alpha, 220)));
+      font.drawString(label, x, y, NewGuiColors.rgbWithAlpha(NewGuiColors.TRINARY_TEXT.getRgb(), Math.min(alpha, 220)));
 
       double fieldY = y + 14.0;
       this.textBox.setPosition(x, fieldY);
