@@ -164,7 +164,7 @@ public class GrimSpeedMode extends SpeedMode {
          return;
       }
       try {
-         io.netty.channel.Channel channel = mc.getNetHandler().getNetworkManager().getChannel();
+         io.netty.channel.Channel channel = mc.getNetHandler().getNetworkManager().channel;
          com.viaversion.viaversion.api.connection.UserConnection connection = null;
          for (com.viaversion.viaversion.api.connection.UserConnection candidate
             : com.viaversion.viaversion.api.Via.getManager().getConnectionManager().getConnections()) {
