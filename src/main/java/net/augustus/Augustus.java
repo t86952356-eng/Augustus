@@ -40,7 +40,7 @@ public class Augustus {
    public final boolean betaMode = false;
    private static final Augustus INSTANCE = new Augustus();
    private final String name = "Augustus";
-   private final String version = "b4.23.3";
+   private final String version = "b4.23.8";
    private final String authors = "E-sound, DasNeueUpdate, EnZaXD";
    private int clientColor = new Color(41, 146, 222).getRGB();
    private final ModuleRegistry moduleRegistry;
