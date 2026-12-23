@@ -1,5 +1,20 @@
 # OpenAugustus — Release Changelog (Android / FCL / GL4ES)
 
+## b4.23.9 — Blink: new Pulse option
+
+- **New — Blink *Pulse***: an alternative to *AutoDisable* with the exact same
+  blink counting (the C03 move-packet counter shown in the suffix), but when
+  the count reaches the set value the module is **not** disabled — instead the
+  blink resets: every packet currently held (for the configured
+  *PacketDirection*) is released and a fresh blink cycle starts, as if the
+  module had just been turned on. The module stays enabled and keeps blinking.
+  - Turn *Pulse* on and the *PulseCount* control bar appears (0–100 blink
+    count, same system as *AutoDisable*; 0 = inactive). Default 10.
+  - *AutoDisable* keeps its original behavior and takes priority if both
+    thresholds are reached.
+
+---
+
 ## b4.23.8 — Rise ports (Speed + Velocity modes) + NewGUI fixes (colors, multi-mode, search, themes)
 
 - **Speed — five modes ported from the Rise client** (identical logic, mapped

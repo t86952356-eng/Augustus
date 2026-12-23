@@ -44,6 +44,8 @@ import net.minecraft.util.Vec3;
 public class Blink extends Module implements PacketDelayListener, PacketListener, RenderListener, RenderEntityListener, TickListener {
    public final StringValue packetDirection;
    public final DoubleValue autoDisable;
+   public final BooleanValue pulse;
+   public final DoubleValue pulseCount;
    public final BooleanValue disableOnAttack;
    public final BooleanValue disableKillAura;
    private final BooleanValue disableAtSetback;
@@ -67,6 +69,8 @@ public class Blink extends Module implements PacketDelayListener, PacketListener
        super("Blink", "Laag", new Color(75, 5, 161), Categorys.LATENCY);
       this.packetDirection = new StringValue(this, "PacketDirection", "OnlyOutgoing", new String[]{"OnlyIncoming", "OnlyOutgoing", "Both"});
       this.autoDisable = new DoubleValue(this, "AutoDisable", 0.0, 0.0, 100.0, 0);
+      this.pulse = new BooleanValue(this, "Pulse", false);
+      this.pulseCount = new DoubleValue(this, "PulseCount", 10.0, 0.0, 100.0, 0).visibleWhen(() -> this.pulse.getValue());
       this.disableOnAttack = new BooleanValue(this, "DisableOnAttack", false);
       this.disableKillAura = new BooleanValue(this, "DisableKillAura", false);
       this.disableAtSetback = new BooleanValue(this, "DisableAtSetback", false);
@@ -169,6 +173,15 @@ public class Blink extends Module implements PacketDelayListener, PacketListener
          this.toggle();
       }
 
+      // Pulse: same counting as AutoDisable, but instead of disabling the
+      // module it releases the held packets and starts a fresh blink cycle.
+      if (this.pulse.getValue()
+         && this.pulseCount.getValue() > 0.0
+         && (double)this.queuedMovePackets > this.pulseCount.getValue()) {
+         this.queuedMovePackets = 0;
+         this.resetBlink();
+      }
+
       if (packet instanceof C03PacketPlayer) {
          this.queuedMovePackets++;
       }
@@ -264,6 +277,23 @@ public class Blink extends Module implements PacketDelayListener, PacketListener
 
    private void disableOnSetback() {
       this.setToggled(false);
+   }
+
+   /**
+    * Pulse reset: restart the blink function without toggling the module —
+    * release every packet currently held for the configured direction (the
+    * same effect a disable would have) and begin a new blink cycle.
+    */
+   private void resetBlink() {
+      if (mc.getNetHandler() == null) {
+         return;
+      }
+
+      String direction = this.packetDirection.getSelectedValue();
+      boolean outgoing = direction.equals("OnlyOutgoing") || direction.equals("Both");
+      boolean incoming = direction.equals("OnlyIncoming") || direction.equals("Both");
+      mc.getNetHandler().getNetworkManager().flushHeldPackets(outgoing, incoming);
+      this.enableTimestampMs = System.currentTimeMillis();
    }
 
    private boolean isPlayerBlurShadowVisible() {

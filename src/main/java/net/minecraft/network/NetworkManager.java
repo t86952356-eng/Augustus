@@ -169,6 +169,25 @@ public class NetworkManager extends SimpleChannelInboundHandler {
       }
    }
 
+   /**
+    * Releases every packet currently held by PacketHandler without touching the
+    * modules that delayed it (Blink's Pulse reset: restart the blink cycle
+    * instead of disabling the module).
+    *
+    * @param outgoing move held outgoing packets back into the outbound queue and dispatch them
+    * @param incoming immediately process held incoming packets
+    */
+   public void flushHeldPackets(boolean outgoing, boolean incoming) {
+      if (outgoing) {
+         ClientManagers.moduleManager.packetHandler.flushAllOutgoingPackets(this.outboundPacketsQueue, this.readWriteLock);
+         this.flushOutboundQueue();
+      }
+
+      if (incoming) {
+         ClientManagers.moduleManager.packetHandler.flushAllIncomingPackets();
+      }
+   }
+
    private void dispatchPacket(Packet packet, GenericFutureListener[] listeners) {
       if (Augustus.getInstance().getModuleManager().baritone.isToggled() && this.direction == EnumPacketDirection.CLIENTBOUND) {
          for (IBaritone baritone : (Iterable<IBaritone>)(BaritoneAPI.getProvider().getAllBaritones())) {
