@@ -495,3 +495,50 @@ Feedback from testing b4.23.7 plus the standing Rise-extraction task:
   generics); `EventUpdate` dispatches both `onPreUpdate` overloads.
 - **Device verification**: pending user test on FCL/GL4ES per Section 2 rule 7 —
   if no problem is reported, this task is considered fully successful.
+
+### Task 5 — b4.23.9: Blink Pulse option — DONE
+
+*(task complete: source changes + cloud test build + release published; device
+verification pending per Section 2 rule 7)*
+
+User request: a new Blink option that counts blinks exactly like
+*AutoDisable*, but at the threshold it resets the blink instead of disabling
+the module.
+
+- **Settings** (in `modules/latency/Blink.java`):
+  - `Pulse` — BooleanValue, default false (the on/off switch).
+  - `PulseCount` — DoubleValue 0–100 (default 10), shown only while `Pulse`
+    is on (`visibleWhen`), the same control-bar system as *AutoDisable*
+    (0 = inactive). *AutoDisable* is unchanged and keeps priority (it is
+    checked first; its counter reset also prevents a same-packet pulse).
+- **Behavior** (`onPacketSend`, right after the AutoDisable check, before the
+  C03 increment — identical accounting): when Pulse is on, `PulseCount > 0`
+  and `queuedMovePackets > PulseCount` → counter reset + `resetBlink()`.
+- **`resetBlink()`**: releases every packet currently held for the configured
+  *PacketDirection* and restarts the cycle (counter + `enableTimestampMs`) —
+  the module stays enabled; it just begins a fresh blink.
+- **New plumbing** — `NetworkManager.flushHeldPackets(boolean outgoing,
+  boolean incoming)` (public): calls
+  `packetHandler.flushAllOutgoingPackets(outboundPacketsQueue, readWriteLock)`
+  + `flushOutboundQueue()`, and/or `packetHandler.flushAllIncomingPackets()`.
+  This mirrors the flush NetworkManager itself does when a packet is no
+  longer delayed (the same path a Blink disable would take).
+- **Timing note**: the SEND stage fires in `NetHandlerPlayClient.addToSendQueue`
+  (line ~396) *before* `NetworkManager.sendPacket` enqueues the current
+  packet, so a pulse inside `onPacketSend` releases the previous batch and the
+  in-flight packet then starts the new cycle cleanly.
+- **Versioning/build**: `build.gradle` + `Augustus.java` version → `b4.23.9`;
+  CHANGELOG.md has the b4.23.9 section; test run `51363129527` (`25b9b83`)
+  success; release run `51363652029` (tag `b4.23.9-android`) success →
+  Release `OpenAugustus b4.23.9 — Blink Pulse option (reset instead of
+  disable)` with `OpenAugustus.jar` 66.79 MB, `OpenAugustus.json`,
+  `CHANGELOG.md`, `OpenAugustus-source-b4.23.9-android.zip` 163.64 MB.
+- **Reusable lesson**: outgoing blink queue lives in
+  `PacketHandler.outgoingPacketQueue` and only moves to
+  `NetworkManager.outboundPacketsQueue` through
+  `flushAllOutgoingPackets(queue, lock)` — flushing requires both the manager's
+  queue and its `readWriteLock`; incoming queue flushes itself (packets
+  re-process via `packet.processPacket`, safe from the main thread through
+  `PacketThreadUtil`).
+- **Device verification**: pending user test on FCL/GL4ES per Section 2 rule 7 —
+  if no problem is reported, this task is considered fully successful.
