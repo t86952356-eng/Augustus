@@ -542,3 +542,40 @@ the module.
   `PacketThreadUtil`).
 - **Device verification**: pending user test on FCL/GL4ES per Section 2 rule 7 —
   if no problem is reported, this task is considered fully successful.
+
+### Task 6 — b4.23.10: Blink StartCooldown (Pulse startup delay) — DONE
+
+*(task complete: source changes + cloud test build + release published; the
+user already confirmed b4.23.9/Pulse works on device — Task 5 counts as
+successful per Section 2 rule 7; device verification of b4.23.10 pending)*
+
+User request: an implicit follow-up option of *Pulse* named *StartCooldown*
+with a seconds bar (0–10 s, default 2); while the cooldown runs, Blink works
+normally but *Pulse* does not — after the time passes, *Pulse* works.
+
+- **Settings** (in `modules/latency/Blink.java`):
+  - `StartCooldown` — BooleanValue, default false, visible only while `Pulse`
+    is on (`withVisibility`).
+  - `StartCooldownTime` — DoubleValue seconds 0–10, default 2, decimals 0,
+    visible only while `Pulse` **and** `StartCooldown` are on.
+- **Behavior**: `isStartCooldownOver()` gates the Pulse block in
+  `onPacketSend` — returns true immediately when the option is off, otherwise
+  requires `now - startCooldownTimestampMs >= StartCooldownTime * 1000`.
+  `startCooldownTimestampMs` is set in `onEnable()` (module enable only — a
+  pulse reset does **not** restart the cooldown; `enableTimestampMs` stays the
+  separate debug/pulse timestamp).
+- **Semantics**: enable Blink → normal blink (counting only) → after the
+  configured seconds Pulse starts firing; AutoDisable untouched.
+- **Versioning/build**: `build.gradle` + `Augustus.java` → `b4.23.10`;
+  CHANGELOG.md has the b4.23.10 section; test run `51512435342` (`258b71b`)
+  success (local javac: Blink zero errors, total error count identical to the
+  pre-change baseline); release run `51512844712` (tag `b4.23.10-android`)
+  success → Release `OpenAugustus b4.23.10 — Blink StartCooldown (Pulse
+  startup delay)` with `OpenAugustus.jar` 66.78 MB, `OpenAugustus.json`,
+  `CHANGELOG.md`, `OpenAugustus-source-b4.23.10-android.zip` 163.64 MB.
+- **Reusable lesson**: the full-repo javac baseline was 16040 classpath
+  errors (b4.23.8 toolchain) — a change adds real errors only if that count
+  grows or the touched file's errors mention new symbols; a timed-out javac
+  should simply be re-run (sandbox variance), not re-scoped.
+- **Device verification**: pending user test on FCL/GL4ES per Section 2 rule 7
+  — if no problem is reported, this task is considered fully successful.
