@@ -46,6 +46,8 @@ public class Blink extends Module implements PacketDelayListener, PacketListener
    public final DoubleValue autoDisable;
    public final BooleanValue pulse;
    public final DoubleValue pulseCount;
+   public final BooleanValue startCooldown;
+   public final DoubleValue startCooldownTime;
    public final BooleanValue disableOnAttack;
    public final BooleanValue disableKillAura;
    private final BooleanValue disableAtSetback;
@@ -64,6 +66,7 @@ public class Blink extends Module implements PacketDelayListener, PacketListener
    private final ArrayList renderedTargets;
    private int queuedMovePackets;
    public long enableTimestampMs;
+   private long startCooldownTimestampMs;
 
    public Blink() {
        super("Blink", "Laag", new Color(75, 5, 161), Categorys.LATENCY);
@@ -71,6 +74,9 @@ public class Blink extends Module implements PacketDelayListener, PacketListener
       this.autoDisable = new DoubleValue(this, "AutoDisable", 0.0, 0.0, 100.0, 0);
       this.pulse = new BooleanValue(this, "Pulse", false);
       this.pulseCount = new DoubleValue(this, "PulseCount", 10.0, 0.0, 100.0, 0).visibleWhen(() -> this.pulse.getValue());
+      this.startCooldown = (BooleanValue)new BooleanValue(this, "StartCooldown", false).withVisibility(() -> this.pulse.getValue());
+      this.startCooldownTime = new DoubleValue(this, "StartCooldownTime", 2.0, 0.0, 10.0, 0)
+         .visibleWhen(() -> this.pulse.getValue() && this.startCooldown.getValue());
       this.disableOnAttack = new BooleanValue(this, "DisableOnAttack", false);
       this.disableKillAura = new BooleanValue(this, "DisableKillAura", false);
       this.disableAtSetback = new BooleanValue(this, "DisableAtSetback", false);
@@ -111,6 +117,7 @@ public class Blink extends Module implements PacketDelayListener, PacketListener
    public void onEnable() {
       this.queuedMovePackets = 0;
       this.enableTimestampMs = System.currentTimeMillis();
+      this.startCooldownTimestampMs = System.currentTimeMillis();
    }
 
    @Override
@@ -175,7 +182,10 @@ public class Blink extends Module implements PacketDelayListener, PacketListener
 
       // Pulse: same counting as AutoDisable, but instead of disabling the
       // module it releases the held packets and starts a fresh blink cycle.
+      // StartCooldown (optional): Pulse stays inactive until the configured
+      // time has passed since Blink was enabled.
       if (this.pulse.getValue()
+         && this.isStartCooldownOver()
          && this.pulseCount.getValue() > 0.0
          && (double)this.queuedMovePackets > this.pulseCount.getValue()) {
          this.queuedMovePackets = 0;
@@ -294,6 +304,20 @@ public class Blink extends Module implements PacketDelayListener, PacketListener
       boolean incoming = direction.equals("OnlyIncoming") || direction.equals("Both");
       mc.getNetHandler().getNetworkManager().flushHeldPackets(outgoing, incoming);
       this.enableTimestampMs = System.currentTimeMillis();
+   }
+
+   /**
+    * StartCooldown gate: Pulse only becomes active once the configured time
+    * (in seconds) has elapsed since Blink was enabled. Measured from module
+    * enable only — pulse resets do not restart the cooldown. Returns true
+    * when the option is off (no cooldown).
+    */
+   private boolean isStartCooldownOver() {
+      if (!this.startCooldown.getValue()) {
+         return true;
+      }
+
+      return (double)(System.currentTimeMillis() - this.startCooldownTimestampMs) >= this.startCooldownTime.getValue() * 1000.0;
    }
 
    private boolean isPlayerBlurShadowVisible() {

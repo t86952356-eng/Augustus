@@ -1,5 +1,20 @@
 # OpenAugustus — Release Changelog (Android / FCL / GL4ES)
 
+## b4.23.10 — Blink: StartCooldown for Pulse
+
+- **New — Blink *StartCooldown***: a follow-up option of *Pulse* (the new
+  option appears when *Pulse* is enabled). When *StartCooldown* is turned on,
+  its control bar appears: the delay in **seconds**, 0–10, default **2**.
+  - While the cooldown is running (counted from the moment Blink was
+    enabled), Blink behaves completely normally — *Pulse* does not fire, only
+    the blink counting happens.
+  - Once the configured time has passed, *Pulse* works normally again.
+  - The cooldown is a start delay only: each pulse reset does not restart it.
+  - When *StartCooldown* is off, *Pulse* is active immediately (the previous
+    behavior).
+
+---
+
 ## b4.23.9 — Blink: new Pulse option
 
 - **New — Blink *Pulse***: an alternative to *AutoDisable* with the exact same
